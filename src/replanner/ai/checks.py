@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 from pydantic import ValidationError
 
 from replanner.ai.reader import Message, Reading
-from replanner.ai.rules import PAST, mentioned, numbers_as_digits
+from replanner.ai.rules import PAST, mentioned, numbers_as_digits, station_in, supplier_in
 from replanner.core.facts import BomChange, Breakdown, HeardFact, OrderNote, QualityHold, SupplierDelay, YieldDrop
 from replanner.core.factory import Factory
 
@@ -99,6 +99,10 @@ def grounded(claim: dict, message: Message, factory: Factory) -> list[str]:
         if name == "loss_percent" and (value == 100 or (value == 50 and re.search(r"half|separuh", text, re.I))):
             continue
         problems.append(f"{value:g}% is not in the message")
+    for name, found in (("station", station_in(message.text, factory)), ("supplier", supplier_in(message.text, factory))):
+        value = claim.get(name)
+        if value and value != found and not mentioned(message.text, [value]):
+            problems.append(f"{value} is not named in the message")
     for name, ids in (("product", factory.products), ("material", factory.materials), ("old_material", factory.materials), ("new_material", factory.materials)):
         value = claim.get(name)
         if not value or value not in ids:
@@ -194,9 +198,9 @@ def convert(reading: Reading, message: Message, factory: Factory) -> tuple[list[
 
 
 def decide(message: Message, factory: Factory, rules: Reading, model: Reading | None = None) -> CheckedMessage:
-    suspicious = looks_like_an_order(message.text)
     by_rules, _ = convert(rules, message, factory)
     use_model = model is not None and not model.error
+    suspicious = looks_like_an_order(message.text) or bool(use_model and model.asks_to_act and not by_rules)
     by_model, dropped = convert(model, message, factory) if use_model else ([], [])
     out = []
     rules_by_subject = {subject(f): (f, c, p) for f, c, p in by_rules}
@@ -227,8 +231,7 @@ def decide(message: Message, factory: Factory, rules: Reading, model: Reading | 
             reasons.append("the message tries to give the system orders")
         out.append(CheckedFact(HeardFact(fact=fact, heard_day=message.day, message_id=message.id, status=status), source, (claim.get("quote") or "")[:200], reasons))
     notes = []
-    if suspicious or (use_model and model.asks_to_act and not by_rules):
-        suspicious = True
+    if suspicious:
         notes.append("This message tries to tell the system what to do. Nothing in it was acted on.")
     notes.extend(dropped if not out else [])
     return CheckedMessage(message, out, suspicious, notes, model.seconds if model else 0.0, model.error if model else "")

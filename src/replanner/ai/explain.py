@@ -69,9 +69,9 @@ def template_text(view: dict) -> str:
 
 def unsupported(text: str, facts: list[str]) -> list[str]:
     source = " ".join(facts)
-    numbers = {float(n.replace(",", "")) for n in NUMBER.findall(source)}
+    numbers = {float(n.replace(",", "")) for n in NUMBER.findall(IDS.sub(" ", source))}
     ids = {m.upper() for m in IDS.findall(source)}
-    wrong = [n for n in NUMBER.findall(text) if float(n.replace(",", "")) not in numbers]
+    wrong = [n for n in NUMBER.findall(IDS.sub(" ", text)) if float(n.replace(",", "")) not in numbers]
     wrong += [w for w in re.findall(r"[a-z]+", text.lower()) if w in WORDS and WORDS[w] > 1 and float(WORDS[w]) not in numbers]
     wrong += [i for i in IDS.findall(text) if i.upper() not in ids]
     wrong += [w for w in re.findall(r"[a-z]+", text.lower()) if w in OUTSIDE_THE_PLAN and w not in source.lower()]
