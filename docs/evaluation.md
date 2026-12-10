@@ -41,6 +41,10 @@ The small local model needed 37 seconds on average to read a message and 24 to w
 
 `pytest` runs 62 tests, and all of them pass. They cover the twin against the simulator, reading in English and Malay, hostile messages, wrong plans, approvals, an AI that's down, two planners deciding the same thing, roles, locked accounts and forms from other sites.
 
+### Docker
+
+The image builds (458 MB) and the app loads inside it. I haven't run a full day with the app in Docker, only with `replan start`.
+
 ## Not measured yet
 
 | What | Command |
