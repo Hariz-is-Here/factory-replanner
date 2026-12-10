@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.key
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+build/
+dist/
+*.egg-info/
+work/
+logs/*.jsonl
+logs/*.log
