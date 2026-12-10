@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "parts.html" as p %}
+{% block title %}Results{% endblock %}
+{% block content %}
+{% set last = s.results[-1].report if s.results else None %}
+<div class="tiles">
+  <div class="tile"><span>Cost so far</span><b>RM {{ (s.results[-1].cost if s.results else 0)|money }}</b><small>after {{ s.results|length }} day{{ 's' if s.results|length != 1 }}</small></div>
+  {% if last %}<div class="tile"><span>Finished on time</span><b>{{ last.kpi.on_time_pct or 0 }}%</b><small>{{ last.kpi.orders_done }} orders done, {{ last.kpi.open_orders }} open</small></div>
+  <div class="tile"><span>Units held up by missing parts</span><b>{{ last.kpi.shortage_units|money }}</b><small>{{ last.kpi.shortage_events }} time{{ 's' if last.kpi.shortage_events != 1 }}</small></div>{% endif %}
+  {% if waits %}<div class="tile"><span>Time to a new plan</span><b>{{ waits[(waits|length - 1) // 2] }} s</b><small>typical, {{ waits[-1] }} s at worst, goal 5 s</small></div>{% endif %}
+</div>
+{% if costs %}
+<div class="columns">
+<section class="card"><h2>Cost added each day (RM)</h2>{{ cost_columns(costs) }}</section>
+<section class="card"><h2>Where the cost comes from</h2>
+  <table><tr><th></th><th class="right">RM</th></tr>
+  {% for key, text in [('late_penalty', 'Late penalties'), ('overtime', 'Overtime'), ('expedite', 'Extra for fast delivery'), ('holding', 'Keeping stock'), ('waste', 'Waste on cancelled orders'), ('obsolete', 'Stock nobody needs any more')] %}<tr><td>{{ text }}</td><td class="right">{{ last.cost[key]|money }}</td></tr>{% endfor %}
+  <tr><th>Total</th><th class="right">{{ s.results[-1].cost|money }}</th></tr></table>
+</section>
+</div>
+{% endif %}
+<section class="card"><h2>All plans</h2>
+  <div class="scroll"><table><tr><th>Plan</th><th>Made because</th><th>At</th><th class="right">Ready after</th><th>Explained by</th><th>What happened to it</th></tr>
+  {% for x in s.plans %}<tr><td><a href="/changes?plan={{ x.id }}">{{ x.day }}.{{ x.version }}</a></td><td>{{ x.trigger }}{% if x.fallback %} <span class="badge warn">! backup plan</span>{% endif %}</td><td>{{ x.created_at.strftime('%H:%M:%S') }}</td><td class="right">{% if x.timings.ready_after is defined %}{{ x.timings.ready_after }} s{% endif %}</td><td>{{ x.explained_by }}</td><td>{{ x.status }}{% if x.sent_by %} by {{ x.sent_by }}{% endif %}</td></tr>{% else %}<tr><td colspan="6">No plans yet.</td></tr>{% endfor %}</table></div>
+</section>
+{% endblock %}

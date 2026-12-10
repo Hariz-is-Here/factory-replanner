@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block content %}
+<div class="columns">
+<section class="card"><h1>Accounts</h1>
+  <table><tr><th>Username</th><th>Name</th><th>Role</th><th></th></tr>
+  {% for x in people %}<tr><td>{{ x.username }}</td><td>{{ x.display_name }}</td><td>{{ x.role }}</td><td>{% if x.id != user.id %}<form method="post" action="/staff/{{ x.id }}" class="inline"><input type="hidden" name="csrf" value="{{ user.csrf }}"><button class="secondary" name="active" value="{{ 'no' if x.active else 'yes' }}">{{ 'Switch off' if x.active else 'Switch on' }}</button></form>{% endif %}{% if x.locked %} locked{% endif %}</td></tr>{% endfor %}</table>
+</section>
+<form method="post" action="/staff" class="card narrow-form">
+  <h2>Add someone</h2>
+  <input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <label>Username <input name="username" required maxlength="40" autocomplete="off"></label>
+  <label>Name <input name="display_name" maxlength="80" autocomplete="off"></label>
+  <label>Role <select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></label>
+  <label>First password, 12 characters or more <input name="password" type="password" minlength="12" required autocomplete="new-password"></label>
+  <button>Add</button>
+</form>
+</div>
+<section class="card"><h2>Last actions</h2>
+  <div class="scroll"><table><tr><th>When</th><th>Who</th><th>What</th><th>On</th></tr>
+  {% for x in log %}<tr><td>{{ x.at.strftime('%d %b %H:%M:%S') }}</td><td>{{ x.actor }}</td><td>{{ x.action }}</td><td>{{ x.object_type }} {{ x.object_id }}</td></tr>{% endfor %}</table></div>
+</section>
+{% endblock %}

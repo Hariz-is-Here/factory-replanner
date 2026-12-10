@@ -1,6 +1,7 @@
 import time
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
+from contextvars import copy_context
 from dataclasses import dataclass, field, replace
 from typing import TypedDict
 
@@ -34,6 +35,7 @@ class Tools:
     search: SearchRules = field(default_factory=SearchRules)
     limits: ApprovalLimits = field(default_factory=ApprovalLimits)
     publish: Callable[[dict], None] | None = None
+    something_newer: Callable[[], bool] | None = None
     quick_first: bool = True
 
 
@@ -59,6 +61,25 @@ class PlanState(TypedDict, total=False):
     explained_by: str
     notes: list[str]
     timings: dict[str, float]
+    overtaken: bool
+
+
+class Overtaken(Exception):
+    pass
+
+
+def unless_overtaken(work: Callable, something_newer: Callable[[], bool] | None):
+    if something_newer is None:
+        return work()
+    pool = ThreadPoolExecutor(max_workers=1)
+    try:
+        future = pool.submit(copy_context().run, work)
+        while not wait([future], timeout=0.5).done:
+            if something_newer():
+                raise Overtaken
+        return future.result()
+    finally:
+        pool.shutdown(wait=False)
 
 
 def heard_now(state: PlanState) -> list[HeardFact]:
@@ -90,8 +111,15 @@ def build_flow(tools: Tools):
     def read_with_ai(state: PlanState) -> dict:
         started = time.perf_counter()
         messages = state["messages"]
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            readings = list(pool.map(lambda m: read_with_model(tools.model, m, factory), messages))
+
+        def read_all() -> list:
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                return list(pool.map(lambda m: read_with_model(tools.model, m, factory), messages))
+
+        try:
+            readings = unless_overtaken(read_all, tools.something_newer)
+        except Overtaken:
+            return {"overtaken": True}
         checked = [decide(m, factory, read_with_rules(m, factory), r) for m, r in zip(messages, readings)]
         old = [f.heard.fact for c in state.get("checked", []) for f in c.facts if f.heard.used]
         new = [f.heard.fact for c in checked for f in c.facts if f.heard.used]
@@ -139,7 +167,7 @@ def build_flow(tools: Tools):
         facts = [f.heard for c in state.get("checked", []) for f in c.facts if f.heard.used]
         view = build_view(state["outlook"], state["plan"], state["needs"], facts, state.get("before"))
         decisions = [d.as_dict() for d in plan_decisions(state["outlook"], state["plan"], tools.limits, state.get("blocked"))]
-        text = template_text(view, decisions)
+        text = template_text(view)
         out = {"view": view, "decisions": decisions, "explanation": text, "explained_by": "code", "timings": timed(state, "describe", started)}
         if tools.publish:
             tools.publish({**state, **out})
@@ -147,7 +175,10 @@ def build_flow(tools: Tools):
 
     def explain(state: PlanState) -> dict:
         started = time.perf_counter()
-        text, problem = explain_with_model(tools.model, state["view"], state["decisions"])
+        try:
+            text, problem = unless_overtaken(lambda: explain_with_model(tools.model, state["view"]), tools.something_newer)
+        except Overtaken:
+            return {"overtaken": True}
         notes = [*state.get("notes", [])]
         if problem:
             notes.append(f"AI explanation not used: {problem}")
@@ -172,6 +203,8 @@ def build_flow(tools: Tools):
         return "explain"
 
     def after_ai(state: PlanState) -> str:
+        if state.get("overtaken"):
+            return END
         return "look_ahead" if state["facts_changed"] or "plan" not in state else "describe"
 
     graph = StateGraph(PlanState)
@@ -185,7 +218,7 @@ def build_flow(tools: Tools):
     graph.add_conditional_edges("verify", after_verify, ["fall_back", "describe"])
     graph.add_edge("fall_back", "describe")
     graph.add_conditional_edges("describe", after_describe, ["read_with_ai", "explain", END])
-    graph.add_conditional_edges("read_with_ai", after_ai, ["look_ahead", "describe"])
+    graph.add_conditional_edges("read_with_ai", after_ai, ["look_ahead", "describe", END])
     graph.add_edge("explain", END)
     return graph.compile()
 

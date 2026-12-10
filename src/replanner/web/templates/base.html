@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Factory replanner{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body{% if user %} data-live="yes"{% endif %}>
+<header>
+  <a class="brand" href="/">Factory replanner</a>
+  {% if user %}
+  <nav>
+    {% for name, text in [('today', 'Today'), ('orders', 'Orders'), ('materials', 'Materials'), ('stations', 'Stations'), ('changes', 'What changed'), ('messages', 'Messages'), ('results', 'Results')] %}
+    <a href="/{{ '' if name == 'today' else name }}"{% if here == name %} aria-current="page"{% endif %}>{{ text }}</a>
+    {% endfor %}
+    {% if user.role == 'admin' %}<a href="/staff"{% if here == 'staff' %} aria-current="page"{% endif %}>Staff</a>{% endif %}
+  </nav>
+  <span class="who">{{ user.display_name or user.username }} ({{ user.role }})</span>
+  <form method="post" action="/signout" class="inline">
+    <input type="hidden" name="csrf" value="{{ user.csrf }}">
+    <button type="submit">Sign out</button>
+  </form>
+  {% endif %}
+</header>
+<main id="page">
+{% if user %}
+  <div class="strip">
+    {% if s.clock.day %}
+    <strong>Day {{ [s.clock.day, s.clock.last_day]|min }} of {{ s.clock.last_day }}</strong>
+    {% if v and v.day == s.clock.day %}<span>{{ v.date }}</span>{% endif %}
+    {% if s.clock.finished %}<span>All days are done</span>
+    {% elif s.clock.paused %}<span>Clock paused</span>
+    {% elif s.clock.seconds_left_in_day is not none and s.clock.seconds_left_in_day is defined %}<span>Day ends in <b data-seconds="{{ s.clock.seconds_left_in_day }}">{{ s.clock.seconds_left_in_day|round|int }} s</b></span>
+    {% else %}<span>The day ends when the plan is sent</span>{% endif %}
+    {% endif %}
+    {% if s.plan %}<span>Plan {{ s.plan.day }}.{{ s.plan.version }} {{ {'ready': 'is ready, not sent yet', 'sent': 'was sent to the factory', 'missed': 'was never sent', 'replaced': 'was replaced'}[s.plan.status] }}</span>{% endif %}
+    {% if s.busy %}<span class="badge info">↻ {{ "Planning again" if s.busy == "planning" else "The AI is reading along" }}</span>{% endif %}
+    {% if not s.simulator_ok %}<span class="badge bad">✕ The factory does not answer</span>{% endif %}
+    {% if not s.worker_ok %}<span class="badge bad">✕ The planning service is not running</span>{% endif %}
+    {% if s.pending %}<a class="badge warn" href="/">! {{ s.pending|length }} to approve</a>{% endif %}
+    {% if s.unclear %}<a class="badge warn" href="/messages">! {{ s.unclear|length }} message{{ 's' if s.unclear|length > 1 }} to check</a>{% endif %}
+  </div>
+  {% if user.flash %}<p class="flash" role="status">{{ user.flash }}</p>{% endif %}
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+<div id="tip" role="tooltip" hidden></div>
+</body>
+</html>

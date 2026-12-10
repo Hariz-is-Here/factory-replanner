@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% import "parts.html" as p %}
+{% block title %}What changed{% endblock %}
+{% block content %}
+{% if not new %}{{ p.no_plan(s) }}{% else %}
+<section class="card">
+  <div class="head"><h1>Plan {{ new.day }}.{{ new.version }}{% if old %} against plan {{ old.day }}.{{ old.version }}{% endif %}</h1>
+  <form method="get" action="/changes" class="filters">
+    <label>Plan <select name="plan">{% for x in s.plans[:60] %}<option value="{{ x.id }}"{{ ' selected' if x.id == new.id }}>{{ x.day }}.{{ x.version }} {{ x.trigger|truncate(40) }}</option>{% endfor %}</select></label>
+    <label>Against <select name="against">{% for x in older[:60] %}<option value="{{ x.id }}"{{ ' selected' if old and x.id == old.id }}>{{ x.day }}.{{ x.version }} {{ x.trigger|truncate(40) }}</option>{% endfor %}</select></label>
+    <button>Compare</button>
+  </form></div>
+  <p>Made because: <b>{{ new.trigger }}</b>, at {{ new.created_at.strftime('%H:%M:%S') }}{% if new.timings.ready_after is defined %}. The plan was ready {{ new.timings.ready_after }} s after the change was noticed{% endif %}.</p>
+  <ul>
+  {% for e in new.view.changes.events %}<li><b>Message:</b> {{ e }}</li>{% endfor %}
+  {% for e in new.view.changes.orders %}<li><b>Order book:</b> {{ e }}</li>{% endfor %}
+  {% for e in new.view.changes.surprises %}<li><b>Seen in the factory:</b> {{ e }}</li>{% endfor %}
+  </ul>
+</section>
+{% if difference %}
+<div class="columns">
+<section class="card">
+  <h2>Totals</h2>
+  <table><tr><th></th><th class="right">Before</th><th class="right">After</th></tr>
+  {% for t in difference.totals %}<tr><td>{{ t.label }}</td><td class="right">{{ t.before|money }}</td><td class="right">{{ t.after|money }}{% if t.after > t.before %} <span aria-label="up">▲</span>{% elif t.after < t.before %} <span aria-label="down">▼</span>{% endif %}</td></tr>{% endfor %}
+  </table>
+</section>
+<section class="card">
+  <h2>Why</h2>
+  {% for line in new.explanation.split('\n') if line.strip() %}<p>{{ line }}</p>{% endfor %}
+</section>
+</div>
+<section class="card">
+  <h2>Orders with a new finish day</h2>
+  <div class="scroll"><table>
+    <tr><th>Order</th><th>Product</th><th>Due</th><th>Finish before</th><th>Finish now</th><th></th><th>Why</th></tr>
+    {% for r in difference.orders %}
+    <tr><td>{{ r.after.id }}</td><td>{{ r.after.qty }} {{ r.after.product }}</td><td class="day">day {{ r.after.due }}</td>
+      <td class="day">{% if not r.before %}new order{% elif r.before.done_day %}day {{ r.before.done_day }}{% else %}after day {{ old.view.last_day }}{% endif %}</td>
+      <td class="day">{% if r.after.done_day %}day {{ r.after.done_day }}{% else %}after day {{ new.view.last_day }}{% endif %}</td>
+      <td>{{ p.risk(r.after) }}</td><td><small>{{ r.after.why }}</small></td></tr>
+    {% else %}<tr><td colspan="7">No order moved.</td></tr>{% endfor %}
+  </table></div>
+  {% if difference.gone %}<p class="sub">No longer open: {% for o in difference.gone %}{{ o.id }}{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+</section>
+{% if difference.same_day %}
+<section class="card">
+  <h2>Buying</h2>
+  <table><tr><th>Material</th><th>Before</th><th>After</th></tr>
+  {% for r in difference.buys %}<tr><td>{{ r.material }}</td><td>{{ r.before }}</td><td>{{ r.after }}</td></tr>{% else %}<tr><td colspan="3">The same purchases.</td></tr>{% endfor %}</table>
+</section>
+<section class="card">
+  <h2>Order of work today</h2>
+  <table><tr><th>Station</th><th>Before</th><th>After</th></tr>
+  {% for r in difference.stations %}<tr><td>{{ r.station.id }}</td><td>{{ p.runs(r.before.runs) }}{% if r.before.overtime %}, {{ r.before.overtime }} min overtime{% endif %}</td><td>{{ p.runs(r.after.runs) }}{% if r.after.overtime %}, {{ r.after.overtime }} min overtime{% endif %}</td></tr>{% else %}<tr><td colspan="3">The same work in the same order.</td></tr>{% endfor %}</table>
+</section>
+{% else %}<p class="sub">These plans are for different days, so purchases and the work of the day are not compared.</p>{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

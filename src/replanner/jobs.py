@@ -11,6 +11,10 @@ def add_replan(conn, trigger: str, delay_seconds: float = 0) -> None:
     )
 
 
+def waiting(conn) -> bool:
+    return conn.execute("select exists (select 1 from jobs where status = 'waiting' and run_after <= now()) as yes").fetchone()["yes"]
+
+
 def take(conn) -> dict | None:
     return conn.execute(
         "update jobs set status = 'running', attempts = attempts + 1, started_at = now() where id = ("

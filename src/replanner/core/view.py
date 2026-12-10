@@ -31,16 +31,30 @@ def day_list(outlook: Outlook) -> list[int]:
     return [d for d in range(outlook.today, outlook.today + SHOW_DAYS) if d <= outlook.last_day]
 
 
+def today_runs(outlook: Outlook, plan: Plan, sid: str) -> list[dict]:
+    product_of = {o.id: o.product for o in outlook.orders}
+    last = outlook.last_product.get(sid)
+    rows: list[dict] = []
+    for r in plan.runs:
+        if r["station"] != sid:
+            continue
+        if rows and rows[-1]["order"] == r["order"]:
+            rows[-1]["qty"] += r["qty"]
+            continue
+        product = product_of[r["order"]]
+        rows.append({"order": r["order"], "product": product, "qty": r["qty"], "changeover": product != last})
+        last = product
+    return rows
+
+
 def station_rows(outlook: Outlook, plan: Plan) -> list[dict]:
     rows = []
-    product_of = {o.id: o.product for o in outlook.orders}
     for sid, station in outlook.factory.stations.items():
         capacity = [round(outlook.capacity[sid, d]) for d in day_list(outlook)]
         load = [round(plan.forecast.load.get((d, sid), 0)) for d in day_list(outlook)]
         back = next((d for d in outlook.days() if outlook.capacity[sid, d] >= station.capacity), None)
         reasons = [fact_text(f) for f in outlook.facts if isinstance(f, Breakdown) and f.station == sid and f.days > 0 and f.from_day + f.days + 1 > outlook.today]
         full = capacity[0] >= station.capacity
-        runs = [dict(r, product=product_of[r["order"]]) for r in plan.runs if r["station"] == sid]
         rows.append(
             {
                 "id": sid,
@@ -52,7 +66,7 @@ def station_rows(outlook: Outlook, plan: Plan) -> list[dict]:
                 "overtime": plan.overtime.get(sid, 0),
                 "back_day": None if full else back,
                 "reason": "" if full and all(c >= station.capacity for c in capacity) else "; ".join(reasons),
-                "runs": runs,
+                "runs": today_runs(outlook, plan, sid),
                 "last_product": outlook.last_product.get(sid),
             }
         )
@@ -80,9 +94,10 @@ def why_late(outlook: Outlook, plan: Plan, i: int) -> str:
 
 def order_rows(outlook: Outlook, plan: Plan) -> list[dict]:
     rows = []
-    today_runs: dict[str, list[str]] = {}
+    planned: dict[str, dict[str, int]] = {}
     for r in plan.runs:
-        today_runs.setdefault(r["order"], []).append(f"{r['station']} {r['qty']}")
+        stations = planned.setdefault(r["order"], {})
+        stations[r["station"]] = stations.get(r["station"], 0) + r["qty"]
     for i, o in enumerate(outlook.orders):
         done = plan.forecast.done_day.get(i)
         end = done if done is not None else outlook.last_day + 1
@@ -105,7 +120,7 @@ def order_rows(outlook: Outlook, plan: Plan) -> list[dict]:
                 "risk": risk,
                 "why": why_late(outlook, plan, i) if risk == "late" else "",
                 "cost": late * o.penalty if risk == "late" else 0,
-                "today": ", ".join(today_runs.get(o.id, [])),
+                "today": ", ".join(f"{s} {q}" for s, q in planned.get(o.id, {}).items()),
             }
         )
     rank = {"late": 0, "tight": 1, "ok": 2}
@@ -206,3 +221,42 @@ def build_view(outlook: Outlook, plan: Plan, needs: dict[str, MaterialNeed], new
             "stock_value": round(sum(q * factory.materials[m].unit_cost for m, q in outlook.stock.items())),
         },
     }
+
+
+def buys_text(row: dict) -> str:
+    return ", ".join(f"{b['qty']} from {b['supplier']}{' expedited' if b['expedite'] else ''}, day {b['arrival']}" for b in row["buys"]) or "nothing"
+
+
+def compare(old: dict, new: dict) -> dict:
+    labels = {
+        "late_orders": "Orders that will be late",
+        "late_cost": "Late penalties still to come (RM)",
+        "overtime_cost": "Overtime (RM)",
+        "expedite_cost": "Extra paid for fast delivery (RM)",
+        "buy_value": "Material to buy today (RM)",
+    }
+    same_day = old["day"] == new["day"]
+    out = {"same_day": same_day, "totals": [], "orders": [], "buys": [], "stations": []}
+    for key, label in labels.items():
+        if key != "buy_value" or same_day:
+            out["totals"].append({"label": label, "before": old["totals"][key], "after": new["totals"][key]})
+    before = {o["id"]: o for o in old["orders"]}
+    for o in new["orders"]:
+        was = before.get(o["id"])
+        if was is None or (was["done_day"], was["late_days"], was["qty"], was["due"]) != (o["done_day"], o["late_days"], o["qty"], o["due"]):
+            out["orders"].append({"before": was, "after": o})
+    out["orders"].sort(key=lambda r: (r["before"]["late_days"] if r["before"] else 0) - r["after"]["late_days"])
+    still_open = {o["id"] for o in new["orders"]}
+    out["gone"] = [o for o in old["orders"] if o["id"] not in still_open]
+    if same_day:
+        old_materials = {m["id"]: m for m in old["materials"]}
+        for m in new["materials"]:
+            was, now = buys_text(old_materials[m["id"]]), buys_text(m)
+            if was != now:
+                out["buys"].append({"material": m["id"], "before": was, "after": now})
+        old_stations = {s["id"]: s for s in old["stations"]}
+        for s in new["stations"]:
+            was = old_stations[s["id"]]
+            if was["runs"] != s["runs"] or was["overtime"] != s["overtime"]:
+                out["stations"].append({"station": s, "before": was, "after": s})
+    return out

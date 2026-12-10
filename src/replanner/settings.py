@@ -48,7 +48,7 @@ def load() -> Settings:
         llm_timeout=_number("LLM_TIMEOUT_SECONDS", 45),
         send_mode=_text("SEND_MODE", "person"),
         send_before_seconds=_number("SEND_BEFORE_SECONDS", 20),
-        plan_seconds=_number("PLAN_SECONDS", 4),
+        plan_seconds=_number("PLAN_SECONDS", 3),
         approve_expedite_above=_number("APPROVE_EXPEDITE_ABOVE_RM", 1500),
         approve_overtime_above=_number("APPROVE_OVERTIME_ABOVE_RM", 500),
         approve_spend_above=_number("APPROVE_SPEND_ABOVE_RM", 150000),

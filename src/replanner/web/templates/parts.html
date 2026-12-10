@@ -1,0 +1,26 @@
+{% macro risk(order) %}
+{% if order.risk == 'late' %}<span class="badge bad">✕ {{ order.late_days }} day{{ 's' if order.late_days != 1 }} late</span>
+{% elif order.risk == 'tight' %}<span class="badge warn">! On the due day</span>
+{% else %}<span class="badge good">✓ On time</span>{% endif %}
+{% endmacro %}
+
+{% macro station_status(status) %}
+{% if status == 'UP' %}<span class="badge good">✓ Up</span>
+{% elif status == 'DOWN' %}<span class="badge bad">✕ Down</span>
+{% else %}<span class="badge warn">! Degraded</span>{% endif %}
+{% endmacro %}
+
+{% macro answer(action, yes, no, csrf) %}
+<form method="post" action="{{ action }}" class="answer">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button name="answer" value="yes">{{ yes }}</button>
+  <button name="answer" value="no" class="secondary">{{ no }}</button>
+</form>
+{% endmacro %}
+
+{% macro no_plan(s) %}
+<section class="card"><h1>No plan yet</h1>
+<p>{% if not s.worker_ok %}The planning service is not running, so nothing can be planned. Start it and this page fills by itself.{% elif not s.simulator_ok %}The factory does not answer yet. {{ s.simulator_error }}{% else %}The first plan is being made. This takes a few seconds.{% endif %}</p></section>
+{% endmacro %}
+
+{% macro runs(rows) %}{% for r in rows %}{{ r.order }} ({{ r.qty }} {{ r.product }}){{ ', ' if not loop.last }}{% else %}nothing{% endfor %}{% endmacro %}

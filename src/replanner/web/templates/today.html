@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% import "parts.html" as p %}
+{% block content %}
+{% if not v %}{{ p.no_plan(s) }}{% else %}
+{% set trouble = v.stations|rejectattr('status', 'equalto', 'UP')|list|length %}
+<div class="tiles">
+  <a class="tile" href="/orders?show=late"><span>Orders that will be late</span><b>{{ v.totals.late_orders }}</b><small>of {{ v.totals.open_orders }} open</small></a>
+  <a class="tile" href="/orders?show=late"><span>Late penalties to come</span><b>RM {{ v.totals.late_cost|money }}</b><small>if nothing else changes</small></a>
+  <a class="tile" href="/materials?show=buy"><span>Material to buy today</span><b>RM {{ v.totals.buy_value|money }}</b><small>{% if v.totals.buy_premium %}RM {{ v.totals.buy_premium|money }} extra for fast delivery{% else %}no fast deliveries{% endif %}</small></a>
+  <a class="tile" href="/stations"><span>Overtime today</span><b>{{ v.stations|sum(attribute='overtime') }} min</b><small>{{ trouble or 'no' }} station{{ 's' if trouble != 1 }} with trouble</small></a>
+  <a class="tile" href="/results"><span>Cost so far</span><b>RM {{ (s.results[-1].cost if s.results else 0)|money }}</b><small>counted by the factory</small></a>
+</div>
+
+{% if s.decisions %}
+<section class="card{{ ' warn' if s.pending }}">
+  <h2>{{ 'A person has to decide' if s.pending else 'Decided today' }}</h2>
+  <table>
+  {% for d in s.decisions %}
+    <tr>
+      <td><b>{{ d.title }}</b><br>{{ d.detail }}</td>
+      <td class="right">
+        {% if d.status != 'pending' %}{{ d.status|capitalize }} by {{ d.decided_by }}
+        {% elif user.role == 'planner' %}{{ p.answer('/decide/%s' % d.id, 'Approve', 'Decline', user.csrf) }}
+        {% else %}Waiting for a planner{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Today's plan in words</h2>
+  {% for line in s.plan.explanation.split('\n') if line.strip() %}<p>{{ line }}</p>{% endfor %}
+  <p class="sub">{% if s.plan.explained_by == 'code' %}Written by the planner itself from the plan's numbers.{% else %}Written by the AI model {{ s.plan.explained_by }}. Every number and name in it was checked against the plan.{% endif %}
+  {% if s.plan.fallback %}<b>This is the simple backup plan, because the normal one did not pass its checks.</b>{% endif %}</p>
+  {% for note in s.plan.notes %}<p class="sub">Note: {{ note }}</p>{% endfor %}
+  {% if user.role == 'planner' and s.plan.status == 'ready' and s.plan.day == s.clock.day %}
+  <div class="actions">
+    <form method="post" action="/send/{{ s.plan.id }}" data-confirm="Send plan {{ s.plan.day }}.{{ s.plan.version }} to the factory? Only one plan can be sent per day.">
+      <input type="hidden" name="csrf" value="{{ user.csrf }}">
+      {% if s.pending %}<input type="hidden" name="leave_out" value="yes"><button>Send without the undecided items</button>
+      {% else %}<button>Send this plan to the factory</button>{% endif %}
+    </form>
+    <form method="post" action="/replan"><input type="hidden" name="csrf" value="{{ user.csrf }}"><button class="secondary">Check the factory again</button></form>
+  </div>
+  {% if send_mode == 'auto' %}<p class="sub">If nobody sends it, the plan goes out by itself shortly before the day ends, without anything that is still undecided.</p>{% endif %}
+  {% endif %}
+</section>
+
+<div class="columns">
+<section class="card">
+  <h2>Orders to watch</h2>
+  {% set watch = v.orders|selectattr('risk', 'ne', 'ok')|list %}
+  {% if watch %}
+  <table>
+    <tr><th>Order</th><th>Due</th><th>Expected</th><th>Why</th></tr>
+    {% for o in (watch|sort(attribute='cost', reverse=true))[:8] %}
+    <tr><td><a href="/orders#{{ o.id }}">{{ o.id }}</a>{% if o.rush %} <span class="badge info">Rush</span>{% endif %}</td><td class="day">day {{ o.due }}</td><td>{{ p.risk(o) }}</td><td>{{ o.why or 'no slack left' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% if watch|length > 8 %}<p class="sub"><a href="/orders">All {{ v.orders|length }} orders</a></p>{% endif %}
+  {% else %}<p>Every open order finishes before its due day.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>What is new</h2>
+  <ul class="plain">
+  {% for e in v.changes.events + v.changes.orders + v.changes.surprises %}<li>{{ e }}</li>{% else %}<li>Nothing new since the plan before this one.</li>{% endfor %}
+  </ul>
+  <p class="sub">Plan made because: {{ s.plan.trigger }}, at {{ s.plan.created_at.strftime('%H:%M:%S') }}{% if s.plan.timings.ready_after is defined %}, {{ s.plan.timings.ready_after }} s after it was noticed{% endif %}. <a href="/changes">Compare with the plan before</a></p>
+  <h2>Stations</h2>
+  <table>
+    {% for st in v.stations %}<tr><td><a href="/stations#{{ st.id }}">{{ st.id }}</a> {{ st.name }}</td><td>{{ p.station_status(st.status) }}</td><td class="right">{% if st.capacity[0] %}{{ (100 * st.load[0] / st.capacity[0])|round|int }}% full{% else %}no capacity{% endif %}</td></tr>{% endfor %}
+  </table>
+</section>
+</div>
+{% endif %}
+{% endblock %}

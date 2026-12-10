@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% import "parts.html" as p %}
+{% block title %}Stations{% endblock %}
+{% block content %}
+{% if not v %}{{ p.no_plan(s) }}{% else %}
+<p class="legend"><span class="key load"></span> Planned minutes <span class="key track"></span> Capacity still free that day. A percentage above a day means the station runs below its normal capacity.</p>
+<div class="columns">
+{% for st in v.stations %}
+<section class="card{{ ' warn' if st.status != 'UP' }}" id="{{ st.id }}">
+  <div class="head"><h2>{{ st.id }} {{ st.name }}</h2>{{ p.station_status(st.status) }}</div>
+  <p>{% if st.reason %}{{ st.reason }}. {% endif %}{% if st.back_day %}Expected back to normal on day {{ st.back_day }}. {% endif %}Today {{ st.capacity[0] }} of {{ st.normal }} minutes{% if st.overtime %}, with {{ st.overtime }} minutes of overtime on top{% endif %}.</p>
+  {{ load_columns(st, v.days) }}
+  <h3>To run today, in this order</h3>
+  {% if st.runs %}
+  <div class="scroll"><table>
+    <tr><th></th><th>Order</th><th>Product</th><th class="right">Units</th><th></th></tr>
+    {% for r in st.runs %}<tr><td>{{ loop.index }}</td><td><a href="/orders#{{ r.order }}">{{ r.order }}</a></td><td>{{ r.product }}</td><td class="right">{{ r.qty }}</td><td>{% if r.changeover %}<small>changeover first</small>{% endif %}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<p>Nothing. {% if not st.capacity[0] %}The station has no capacity today.{% else %}No order has both its material and its units from the station before.{% endif %}</p>{% endif %}
+</section>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

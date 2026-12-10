@@ -14,6 +14,7 @@ create table sessions (
     token_hash text primary key,
     staff_id bigint not null references staff (id) on delete cascade,
     csrf text not null,
+    flash text not null default '',
     expires_at timestamptz not null
 );
 

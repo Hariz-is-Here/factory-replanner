@@ -2,7 +2,7 @@ import re
 
 from replanner.ai.model import Model
 
-PROMPT = "explain-plan-v1"
+PROMPT = "explain-plan-v2"
 SCHEMA = {
     "type": "object",
     "additionalProperties": False,
@@ -11,6 +11,11 @@ SCHEMA = {
 }
 NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
 WORDS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+OUTSIDE_THE_PLAN = {
+    "shift", "shifts", "worker", "workers", "operator", "operators", "technician", "technicians", "crew", "staff",
+    "weekend", "overnight", "tonight", "guarantee", "guaranteed", "outsource", "outsourced", "subcontractor", "refund", "discount",
+}
+DAYS_LATE = re.compile(r"\b(\w+) days? late", re.IGNORECASE)
 IDS = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\b|\b[A-Z]{1,5}\d{1,5}\b")
 
 
@@ -18,7 +23,7 @@ def days_word(n: int) -> str:
     return f"{n} day" + ("" if n == 1 else "s")
 
 
-def plan_facts(view: dict, decisions: list[dict]) -> list[str]:
+def plan_facts(view: dict) -> list[str]:
     facts = [f"Today is day {view['day']} of {view['last_day']} ({view['date']})."]
     change = view["changes"]
     facts += [f"New message: {e}." for e in change["events"]]
@@ -50,17 +55,16 @@ def plan_facts(view: dict, decisions: list[dict]) -> list[str]:
     for name, b in sorted(buys, key=lambda x: not x[1]["expedite"])[:6]:
         how = "expedited" if b["expedite"] else "normal delivery"
         facts.append(f"Buy {b['qty']} {name} from {b['supplier']}, {how}, arrives day {b['arrival']}.")
-    facts += [f"Waiting for approval: {d['title']}. {d['detail']}" for d in decisions if d.get("status", "pending") == "pending"]
     return facts
 
 
-def template_text(view: dict, decisions: list[dict]) -> str:
-    facts = plan_facts(view, decisions)
+def template_text(view: dict) -> str:
+    facts = plan_facts(view)
     keep = [f for f in facts[1:] if not f.startswith(("Today S", "Buy "))]
     running = sum(bool(s["runs"]) for s in view["stations"])
     bought = [m["id"] for m in view["materials"] if m["buys"]]
     tail = f"Today {running} stations have work" + (f" and {len(bought)} materials are bought." if bought else " and nothing is bought.")
-    return " ".join([*keep[:9], tail])
+    return "\n".join([*keep[:9], tail])
 
 
 def unsupported(text: str, facts: list[str]) -> list[str]:
@@ -70,11 +74,25 @@ def unsupported(text: str, facts: list[str]) -> list[str]:
     wrong = [n for n in NUMBER.findall(text) if float(n.replace(",", "")) not in numbers]
     wrong += [w for w in re.findall(r"[a-z]+", text.lower()) if w in WORDS and WORDS[w] > 1 and float(WORDS[w]) not in numbers]
     wrong += [i for i in IDS.findall(text) if i.upper() not in ids]
+    wrong += [w for w in re.findall(r"[a-z]+", text.lower()) if w in OUTSIDE_THE_PLAN and w not in source.lower()]
     return list(dict.fromkeys(wrong))
 
 
-def explain_with_model(model: Model, view: dict, decisions: list[dict]) -> tuple[str, str]:
-    facts = plan_facts(view, decisions)
+def wrong_lateness(text: str, view: dict) -> list[str]:
+    late = {o["id"]: o["late_days"] for o in view["orders"]}
+    wrong = []
+    for sentence in re.split(r"(?<=[.!?;])\s+", text):
+        named = [i for i in dict.fromkeys(IDS.findall(sentence)) if i in late]
+        said = DAYS_LATE.findall(sentence)
+        if len(named) == 1 and len(said) == 1:
+            days = WORDS.get(said[0].lower(), int(said[0]) if said[0].isdigit() else None)
+            if days is not None and days != late[named[0]]:
+                wrong.append(f"{named[0]} {days} days late")
+    return wrong
+
+
+def explain_with_model(model: Model, view: dict) -> tuple[str, str]:
+    facts = plan_facts(view)
     request = "Facts:\n" + "\n".join(f"- {f}" for f in facts)
     problem = ""
     for attempt in range(2):
@@ -83,7 +101,7 @@ def explain_with_model(model: Model, view: dict, decisions: list[dict]) -> tuple
         if reply.data is None:
             return "", reply.error
         text = re.sub(r"\s+", " ", str(reply.data.get("explanation", ""))).strip()[:1200]
-        wrong = unsupported(text, facts)
+        wrong = unsupported(text, facts) + wrong_lateness(text, view)
         if text and not wrong:
             return text, ""
         problem = ", ".join(wrong[:5]) or "nothing"

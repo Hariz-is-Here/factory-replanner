@@ -2,6 +2,7 @@ import hashlib
 import json
 import threading
 from dataclasses import dataclass
+from datetime import datetime, timezone
 
 from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
@@ -122,12 +123,18 @@ class Desk:
             history=self.history,
             dry_run=self.simulator.dry_run,
             model=self.model if with_model else None,
-            search=SearchRules(evaluations=2500, seconds=self.config.plan_seconds, slip=self.slip),
+            search=SearchRules(seconds=self.config.plan_seconds, slip=self.slip),
             limits=ApprovalLimits(self.config.approve_expedite_above, self.config.approve_overtime_above, self.config.approve_spend_above),
             publish=publish,
+            something_newer=self.something_newer if with_model else None,
         )
 
-    def replan(self, trigger: str, extra_blocked: set[str] | None = None, with_model: bool = True) -> int | None:
+    def something_newer(self) -> bool:
+        with self.connect() as conn:
+            return jobs.waiting(conn)
+
+    def replan(self, trigger: str, extra_blocked: set[str] | None = None, with_model: bool = True, noticed: datetime | None = None) -> int | None:
+        noticed = noticed or datetime.now(timezone.utc)
         now, _ = self.sync()
         if now.briefing["finished"]:
             return None
@@ -136,7 +143,7 @@ class Desk:
             unread = conn.execute(
                 "select * from messages m where run_id = %s and read_by not like 'AI%%' and day >= %s"
                 " and not exists (select 1 from facts f where f.run_id = m.run_id and f.message_id = m.message_id and f.reviewed_by is not null) order by message_id",
-                (now.run_id, day),
+                (now.run_id, day - 1),
             ).fetchall()
             every_fact = self.known_facts(conn, now.run_id)
             known = [h for h in every_fact if h.message_id not in {m["message_id"] for m in unread}]
@@ -147,7 +154,7 @@ class Desk:
         if previous and previous["day"] == day and previous["status"] in ("ready", "sent") and nothing_to_read:
             if previous["basis"] == basis_of(now.briefing, every_fact, blocked):
                 return previous["id"]
-        published: dict = {}
+        published: dict = {"noticed": noticed}
 
         def publish(state: dict) -> None:
             self.publish(now, trigger, state, published)
@@ -195,12 +202,13 @@ class Desk:
             if published.get("plan") is plan:
                 conn.execute(
                     "update plans set explanation = %s, explained_by = %s, notes = %s, timings = %s where id = %s",
-                    (state["explanation"], state["explained_by"], Jsonb([*plan.notes, *state.get("notes", [])]), Jsonb(state["timings"]), published["id"]),
+                    (state["explanation"], state["explained_by"], Jsonb([*plan.notes, *state.get("notes", [])]), Jsonb({**state["timings"], "ready_after": published["ready_after"]}), published["id"]),
                 )
                 self.touch(conn)
                 return
             if conn.execute("select 1 from plans where run_id = %s and day = %s and status = 'sent'", (now.run_id, day)).fetchone():
                 return
+            published["ready_after"] = round((datetime.now(timezone.utc) - published["noticed"]).total_seconds(), 2)
             conn.execute("update plans set status = 'replaced' where run_id = %s and status = 'ready'", (now.run_id,))
             version = conn.execute("select coalesce(max(version), 0) + 1 as v from plans where run_id = %s and day = %s", (now.run_id, day)).fetchone()["v"]
             row = conn.execute(
@@ -219,7 +227,7 @@ class Desk:
                     Jsonb([*plan.notes, *state.get("notes", [])]),
                     Jsonb(state["problems"]),
                     state["fallback"],
-                    Jsonb(state["timings"]),
+                    Jsonb({**state["timings"], "ready_after": published["ready_after"]}),
                 ),
             ).fetchone()
             published["plan"], published["id"] = plan, row["id"]

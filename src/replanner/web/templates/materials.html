@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "parts.html" as p %}
+{% block title %}Materials{% endblock %}
+{% block content %}
+{% if not v %}{{ p.no_plan(s) }}{% else %}
+<section class="card">
+  <div class="head"><h1>Materials</h1>
+  <div class="filters">{% for key, text in [('all', 'All'), ('short', 'Running short'), ('buy', 'Buying today'), ('delayed', 'Delayed delivery')] %}<a href="/materials?show={{ key }}"{% if show == key %} aria-current="page"{% endif %}>{{ text }}</a>{% endfor %}</div></div>
+  <div class="scroll"><table>
+    <tr><th>Material</th><th class="right">In stock</th><th class="right">Open orders need</th><th>On the way</th><th>Short without buying</th><th>Buying today</th><th>Stock day {{ v.days[0] }} to {{ v.days[-1] }} with this plan</th></tr>
+    {% for m in v.materials if show == 'all' or (show == 'short' and m.short_day) or (show == 'buy' and m.buys) or (show == 'delayed' and m.on_order|selectattr('late')|list) %}
+    <tr>
+      <td><b>{{ m.id }}</b><br><small>{{ m.name }}<br>for {{ m.used_by|join(', ') or 'nothing any more' }}</small></td>
+      <td class="right">{{ m.stock|money }}</td>
+      <td class="right">{{ m.needed|money }}</td>
+      <td><small>{% for o in m.on_order %}{{ o.qty|money }} from {{ o.supplier }}, {% if o.late %}<span class="badge warn">! day {{ o.expected }} instead of {{ o.promised }}</span>{% else %}day {{ o.expected }}{% endif %}<br>{% else %}nothing{% endfor %}</small></td>
+      <td>{% if m.short_day %}<span class="badge bad">✕ From day {{ m.short_day }}</span><br><small>{{ m.short_qty|money }} too few</small>{% else %}<span class="badge good">✓ Enough</span>{% endif %}</td>
+      <td>{% for b in m.buys %}{{ b.qty|money }} from {{ b.supplier }}<br><small>{% if b.expedite %}<span class="badge warn">! Fast delivery</span> {% endif %}arrives day {{ b.arrival }}</small><br>{% else %}<small>nothing</small>{% endfor %}</td>
+      <td>{{ stock_line(m, v.days) }}
+        <details id="need-{{ m.id }}"><summary>Numbers by day</summary>
+        <table><tr><th>Day</th>{% for d in v.days %}<th class="right">{{ d }}</th>{% endfor %}</tr>
+        <tr><td>Needed</td>{% for n in m.needed_by_day %}<td class="right">{{ n|money }}</td>{% endfor %}</tr>
+        <tr><td>Left</td>{% for n in m.levels %}<td class="right">{{ n|money }}</td>{% endfor %}</tr></table>
+        <small>{{ m.new_orders|money }} more are kept in mind for orders that are likely to come in.</small></details></td>
+    </tr>
+    {% else %}<tr><td colspan="7">No materials here.</td></tr>{% endfor %}
+  </table></div>
+  <p class="sub">"Short without buying" counts stock and deliveries that are on the way, with known delays, against what the open orders need. "Needed" is the day the material has to be there to finish on time.</p>
+</section>
+{% endif %}
+{% endblock %}

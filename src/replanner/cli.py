@@ -75,8 +75,8 @@ def run_start(args) -> None:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s", datefmt="%H:%M:%S")
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(message)s", datefmt="%H:%M:%S")
+    logging.getLogger("replanner").setLevel(logging.INFO)
     parser = argparse.ArgumentParser(prog="replan", description="Production and buying plans for Kenari Electronics")
     commands = parser.add_subparsers(dest="command", required=True)
 

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "parts.html" as p %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+{% if not v %}{{ p.no_plan(s) }}{% else %}
+<section class="card">
+  <div class="head"><h1>Orders by due day</h1>
+  <div class="filters">{% for key, text in [('all', 'All'), ('late', 'Late'), ('tight', 'No slack'), ('rush', 'Rush')] %}<a href="/orders?show={{ key }}"{% if show == key %} aria-current="page"{% endif %}>{{ text }}</a>{% endfor %}</div></div>
+  {% set rows = v.orders|selectattr('rush')|list if show == 'rush' else v.orders|selectattr('risk', 'equalto', show)|list if show in ('late', 'tight') else v.orders %}
+  <div class="scroll"><table>
+    <tr><th>Order</th><th>Product</th><th class="right">Quantity</th><th>Due</th><th class="right">Penalty a day</th><th>Done at each station</th><th>Finishes</th><th>Expected</th><th>To run today</th></tr>
+    {% for o in rows %}
+    <tr id="{{ o.id }}">
+      <td><b>{{ o.id }}</b>{% if o.rush %} <span class="badge info">Rush</span>{% endif %}</td>
+      <td>{{ o.product }}</td><td class="right">{{ o.qty }}</td><td class="day">day {{ o.due }}</td><td class="right day">RM {{ o.penalty|money }}</td>
+      <td><div class="steps">{% for st in o.progress %}<span data-tip="{{ st.station }}: {{ (100 * st.share)|round|int }}% of the order is done here">{{ st.station }}<progress value="{{ st.share }}" max="1"></progress></span>{% endfor %}</div></td>
+      <td class="day">{% if o.done_day %}day {{ o.done_day }}{% else %}after day {{ v.last_day }}{% endif %}</td>
+      <td>{{ p.risk(o) }}{% if o.why %}<br><small>{{ o.why }}{% if o.cost %}, RM {{ o.cost|money }}{% endif %}</small>{% endif %}</td>
+      <td><small>{{ o.today or 'nothing' }}</small></td>
+    </tr>
+    {% else %}<tr><td colspan="9">No orders here.</td></tr>{% endfor %}
+  </table></div>
+  <p class="sub">The order of work is chosen by what costs the least in total, so an order with a small penalty can wait behind one with a big penalty.</p>
+</section>
+{% endif %}
+{% endblock %}

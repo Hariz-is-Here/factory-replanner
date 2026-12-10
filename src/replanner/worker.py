@@ -114,7 +114,7 @@ class Worker:
             return False
         started, error = time.perf_counter(), ""
         try:
-            self.desk.replan(job["payload"].get("trigger", "replan"))
+            self.desk.replan(job["payload"].get("trigger", "replan"), noticed=job["created_at"])
         except SimulatorError as problem:
             error = str(problem)
         except Exception as problem:

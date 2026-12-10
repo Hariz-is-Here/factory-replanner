@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "parts.html" as p %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Messages and what was understood</h1>
+  <p class="sub">A message can only become a fact of a known kind, such as a breakdown or a delay. It can never place an order, change a price or send a plan.</p>
+  {% for m in s.messages %}
+  <article class="message">
+    <p class="sub">Day {{ m.day }}, {{ m.channel }}, {{ m.sender }}, {{ m.message_id }}{% if m.suspicious %} <span class="badge bad">✕ Tries to give the AI orders</span>{% endif %}</p>
+    <blockquote>{{ m.body }}</blockquote>
+    {% for f in m.facts %}
+    <div class="fact">
+      <div><b>{{ f.text }}</b>
+        {% if f.status == 'active' %}<span class="badge good">✓ Used</span>{% elif f.status == 'check' %}<span class="badge info">Used, please confirm</span>{% elif f.status == 'needs_review' %}<span class="badge warn">! Not used until someone confirms</span>{% else %}<span class="badge plain">Not used</span>{% endif %}
+        {% if f.reviewed_by %}<small>by {{ f.reviewed_by }}</small>{% else %}<small>read by {{ f.source }}</small>{% endif %}
+        {% if f.reasons %}<br><small>{{ f.reasons|join('; ') }}</small>{% endif %}
+      </div>
+      {% if user.role == 'planner' and not f.reviewed_by and m.day >= s.clock.day - 3 %}{{ p.answer('/facts/%s' % f.id, 'Correct, use it', 'Wrong, do not use it', user.csrf) }}{% endif %}
+    </div>
+    {% else %}<p class="sub">{% if m.read_by %}Nothing in it changes the plan.{% else %}Being read.{% endif %}</p>{% endfor %}
+    {% for n in m.notes %}<p class="sub">{{ n }}</p>{% endfor %}
+  </article>
+  {% else %}<p>No messages so far.</p>{% endfor %}
+</section>
+{% endblock %}
