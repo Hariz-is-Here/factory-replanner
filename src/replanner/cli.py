@@ -74,6 +74,35 @@ def run_start(args) -> None:
     serve(args.host, args.port)
 
 
+def run_evaluate(args) -> None:
+    from replanner.evaluation import report
+
+    model = make_model(settings.load(), log=False)
+    if args.what in ("costs", "all"):
+        report.compare_costs(args.scenarios.split(","))
+    if args.what in ("reading", "all"):
+        report.compare_reading(None)
+        if model:
+            report.compare_reading(model)
+    if args.what in ("explanations", "all"):
+        if model is None:
+            raise SystemExit("set LLM_MODEL first, there is no AI to check")
+        report.check_explanations(model, args.scenarios.split(",")[0])
+    print(f"the results are in {report.RESULTS}")
+
+
+def run_load_test(args) -> None:
+    import httpx
+
+    from replanner.evaluation.load import load_test
+    from replanner.evaluation.report import save
+
+    password = getpass.getpass(f"Password of {args.username}: ")
+    result = load_test(lambda: httpx.Client(base_url=args.url, follow_redirects=True, timeout=30), args.username, password, args.planners)
+    print(result)
+    print(f"saved in {save('load', result)}")
+
+
 def main() -> None:
     logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(message)s", datefmt="%H:%M:%S")
     logging.getLogger("replanner").setLevel(logging.INFO)
@@ -96,6 +125,17 @@ def main() -> None:
         command.add_argument("--port", type=int, default=8095)
         command.set_defaults(run=run)
     commands.add_parser("worker", help="only the worker that watches the factory and replans").set_defaults(run=run_worker)
+
+    evaluate = commands.add_parser("evaluate", help="measure costs, reading and explanations without a running simulator")
+    evaluate.add_argument("what", choices=["costs", "reading", "explanations", "all"])
+    evaluate.add_argument("--scenarios", default="practice1,practice2,201,202,203,204,205", help="practice names, or numbers for made up scenarios")
+    evaluate.set_defaults(run=run_evaluate)
+
+    load = commands.add_parser("load-test", help="open the pages as many planners at once")
+    load.add_argument("username")
+    load.add_argument("--url", default="http://127.0.0.1:8095")
+    load.add_argument("--planners", type=int, default=50)
+    load.set_defaults(run=run_load_test)
 
     args = parser.parse_args()
     args.run(args)
