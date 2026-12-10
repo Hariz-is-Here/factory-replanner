@@ -128,6 +128,19 @@ create table jobs (
 create unique index one_waiting_replan on jobs (kind) where status = 'waiting' and kind = 'replan';
 create index jobs_waiting on jobs (run_after) where status = 'waiting';
 
+create table questions (
+    id bigserial primary key,
+    staff_id bigint not null references staff (id) on delete cascade,
+    day int not null,
+    question text not null,
+    answer text not null,
+    looked_at jsonb not null default '[]',
+    checked boolean not null,
+    seconds real not null,
+    asked_at timestamptz not null default now()
+);
+create index questions_by_staff on questions (staff_id, id);
+
 create table live_state (
     id int primary key default 1 check (id = 1),
     clock jsonb not null default '{}',

@@ -60,7 +60,7 @@ def serve(host: str, port: int) -> None:
 
     from replanner.web.app import create_app
 
-    uvicorn.run(create_app(), host=host, port=port, log_level="warning", timeout_graceful_shutdown=3)
+    uvicorn.run(create_app(model=make_model(settings.load())), host=host, port=port, log_level="warning", timeout_graceful_shutdown=3)
 
 
 def run_web(args) -> None:

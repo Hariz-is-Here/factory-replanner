@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Ask{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Ask about the plan</h1>
+  <p class="sub">For example: why is O0021 late, how much IC-WIFI is left, or what happens if S2 stops for 2 days. The AI only reads the plan and can try out a "what if". It cannot change, approve or send anything.</p>
+  <form method="post" action="/ask" class="search">
+    <input type="hidden" name="csrf" value="{{ user.csrf }}">
+    <input name="question" maxlength="400" required autocomplete="off" aria-label="Your question" placeholder="Your question">
+    <button>Ask</button>
+  </form>
+  {% if not model %}<p class="sub">No AI model is set up, so this page cannot answer now.</p>{% endif %}
+</section>
+{% for q in asked %}
+<section class="card">
+  <p class="sub">Day {{ q.day }}, {{ q.asked_at.strftime('%H:%M') }}</p>
+  <p><b>{{ q.question }}</b></p>
+  <p>{{ q.answer }}</p>
+  <p class="sub">{% if q.looked_at %}Looked at: {{ q.looked_at|join(', ') }}. {% endif %}{% if q.checked %}The numbers were checked against the plan. {% endif %}Took {{ q.seconds|round(1) }} s.</p>
+</section>
+{% endfor %}
+{% endblock %}

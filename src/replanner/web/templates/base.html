@@ -12,7 +12,7 @@
   <a class="brand" href="/">Factory replanner</a>
   {% if user %}
   <nav>
-    {% for name, text in [('today', 'Today'), ('orders', 'Orders'), ('materials', 'Materials'), ('stations', 'Stations'), ('changes', 'What changed'), ('messages', 'Messages'), ('results', 'Results')] %}
+    {% for name, text in [('today', 'Today'), ('orders', 'Orders'), ('materials', 'Materials'), ('stations', 'Stations'), ('changes', 'What changed'), ('messages', 'Messages'), ('results', 'Results'), ('ask', 'Ask')] %}
     <a href="/{{ '' if name == 'today' else name }}"{% if here == name %} aria-current="page"{% endif %}>{{ text }}</a>
     {% endfor %}
     {% if user.role == 'admin' %}<a href="/staff"{% if here == 'staff' %} aria-current="page"{% endif %}>Staff</a>{% endif %}

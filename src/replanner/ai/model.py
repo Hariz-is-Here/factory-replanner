@@ -98,18 +98,39 @@ class Model:
             return Reply(None, self.name, error=f"the AI service failed a moment ago, so it is skipped for up to {SKIP_SECONDS} seconds")
         with tracing.observe(task, as_type="generation", model=self.name, version=prompt_name, input=user_input) as generation:
             reply = self._call(task, prompt_name, user_input, schema)
-            if generation is not None:
-                generation.update(
-                    output=reply.data,
-                    usage_details={"input": reply.input_tokens, "output": reply.output_tokens},
-                    cost_details={"total": float(cost_usd(self.name, reply.input_tokens, reply.output_tokens))},
-                    level="ERROR" if reply.error else "DEFAULT",
-                    status_message=reply.error,
-                )
+            self._trace(generation, reply)
         if reply.data is not None:
             self.cache[key] = reply
-        self._write(
-            {
+        self._write(entry, reply)
+        return reply
+
+    def talk(self, task: str, prompt_name: str, messages: list[dict], tools: list[dict]) -> Reply:
+        if time.monotonic() < self.down_until:
+            return Reply(None, self.name, error="the AI service failed a moment ago, try again in a minute")
+        with tracing.observe(task, as_type="generation", model=self.name, version=prompt_name, input=messages) as generation:
+            response, reply = self._create([{"role": "system", "content": prompt(prompt_name)}, *messages], tools=tools)
+            if response is not None:
+                message = response.choices[0].message
+                reply.data = {"content": message.content or "", "tool_calls": [c.model_dump(include={"id", "type", "function"}) for c in message.tool_calls or []]}
+            self._trace(generation, reply)
+        self._write({"task": task, "prompt_version": prompt_name, "model": self.name}, reply)
+        return reply
+
+    def _trace(self, generation, reply: Reply) -> None:
+        if generation is not None:
+            generation.update(
+                output=reply.data,
+                usage_details={"input": reply.input_tokens, "output": reply.output_tokens},
+                cost_details={"total": float(cost_usd(self.name, reply.input_tokens, reply.output_tokens))},
+                level="ERROR" if reply.error else "DEFAULT",
+                status_message=reply.error,
+            )
+
+    def _write(self, entry: dict, reply: Reply | None = None) -> None:
+        if not self.log:
+            return
+        if reply is not None:
+            entry = {
                 **entry,
                 "outcome": "error" if reply.error else "ok",
                 "error": reply.error,
@@ -118,37 +139,39 @@ class Model:
                 "cost_usd": str(cost_usd(self.name, reply.input_tokens, reply.output_tokens)),
                 "seconds": round(reply.seconds, 2),
             }
-        )
-        return reply
+        log_run(entry)
 
-    def _write(self, entry: dict) -> None:
-        if self.log:
-            log_run(entry)
-
-    def _call(self, task: str, prompt_name: str, user_input: str, schema: dict) -> Reply:
+    def _create(self, messages: list[dict], **extra) -> tuple[object | None, Reply]:
         options = {"reasoning_effort": "none" if self.local else "low"} if not self.name.startswith(("gpt-4", "llama")) else {}
         started = time.perf_counter()
         try:
             with _slots:
                 response = self.client.chat.completions.create(
                     model=self.name,
-                    messages=[{"role": "system", "content": prompt(prompt_name)}, {"role": "user", "content": user_input}],
-                    response_format={"type": "json_schema", "json_schema": {"name": task.replace("-", "_"), "strict": not self.local, "schema": schema}},
+                    messages=messages,
                     max_completion_tokens=1500,
                     **({"temperature": 0} if self.local or self.name.startswith("gpt-4") else {}),
                     **options,
+                    **extra,
                 )
         except openai.OpenAIError as error:
             if isinstance(error, OUTAGE):
                 self.down_until = time.monotonic() + SKIP_SECONDS
-            return Reply(None, self.name, seconds=time.perf_counter() - started, error=error_text(error))
-        seconds = time.perf_counter() - started
+            return None, Reply(None, self.name, seconds=time.perf_counter() - started, error=error_text(error))
         usage = response.usage
-        tokens = (usage.prompt_tokens, usage.completion_tokens) if usage else (0, 0)
-        choice = response.choices[0]
-        if choice.finish_reason == "length":
-            return Reply(None, self.name, *tokens, seconds=seconds, error="the answer was cut off")
-        try:
-            return Reply(json.loads(choice.message.content), self.name, *tokens, seconds=seconds)
-        except (TypeError, ValueError):
-            return Reply(None, self.name, *tokens, seconds=seconds, error="the answer was not valid JSON")
+        reply = Reply(None, self.name, usage.prompt_tokens if usage else 0, usage.completion_tokens if usage else 0, time.perf_counter() - started)
+        if response.choices[0].finish_reason == "length":
+            reply.error = "the answer was cut off"
+            return None, reply
+        return response, reply
+
+    def _call(self, task: str, prompt_name: str, user_input: str, schema: dict) -> Reply:
+        messages = [{"role": "system", "content": prompt(prompt_name)}, {"role": "user", "content": user_input}]
+        wanted = {"type": "json_schema", "json_schema": {"name": task.replace("-", "_"), "strict": not self.local, "schema": schema}}
+        response, reply = self._create(messages, response_format=wanted)
+        if response is not None:
+            try:
+                reply.data = json.loads(response.choices[0].message.content)
+            except (TypeError, ValueError):
+                reply.error = "the answer was not valid JSON"
+        return reply

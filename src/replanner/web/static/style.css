@@ -88,3 +88,5 @@ blockquote { margin: .3rem 0; padding: .5rem .8rem; background: #f4f6f8; border-
 details summary { cursor: pointer; color: var(--quiet); font-size: .85rem; }
 :focus-visible { outline: 2px solid var(--load); outline-offset: 2px; }
 tr:target { background: #e8f0fa; }
+.search { display: flex; gap: .6rem; }
+.search input[name=question] { flex: 1; min-width: 0; }

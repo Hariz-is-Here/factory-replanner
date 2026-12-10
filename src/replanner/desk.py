@@ -19,6 +19,7 @@ from replanner.core.factory import Factory
 from replanner.core.optimiser import SearchRules
 from replanner.core.outlook import read_probe
 from replanner.core.validate import check_plan
+from replanner.core.view import compare
 from replanner.settings import Settings
 from replanner.simulator_client import SimulatorClient, SimulatorError
 
@@ -172,6 +173,19 @@ class Desk:
             },
         )
         return published.get("id")
+
+    def what_if(self, fact: Fact) -> dict:
+        briefing = self.simulator.briefing()
+        with self.connect() as conn:
+            run = conn.execute("select id from factory_runs where active order by id desc limit 1").fetchone()
+            plan = conn.execute("select day, view from plans where run_id = %s order by day desc, version desc limit 1", (run["id"],)).fetchone()
+            known = self.known_facts(conn, run["id"])
+        if plan is None or plan["day"] != briefing["day"]:
+            raise DeskError("Today's plan is still being made. Ask again in a moment.")
+        imagined = HeardFact(fact=fact, heard_day=briefing["day"], message_id="what if", status="active")
+        flow = build_flow(self.tools(Now(run["id"], briefing), None, with_model=False))
+        state = {"briefing": briefing, "probe": read_probe(self.simulator.dry_run({"day": briefing["day"]})), "known": [*known, imagined], "before": plan["view"]}
+        return compare(plan["view"], run_flow(flow, state)["view"])
 
     def save_reading(self, conn, run_id: int, checked: CheckedMessage, by_ai: bool) -> None:
         message = checked.message

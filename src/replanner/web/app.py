@@ -1,4 +1,5 @@
 import asyncio
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -8,9 +9,12 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 from psycopg_pool import ConnectionPool, PoolTimeout
 
 from replanner import db, jobs, settings
+from replanner.ai import assistant
+from replanner.ai.model import Model
 from replanner.core.view import compare
 from replanner.desk import Desk, DeskError
 from replanner.simulator_client import SimulatorError
@@ -28,7 +32,7 @@ HEADERS = {
     "Referrer-Policy": "same-origin",
     "Cache-Control": "no-store",
 }
-PAGES = {"orders", "materials", "stations", "changes", "messages", "results"}
+PAGES = {"ask", "orders", "materials", "stations", "changes", "messages", "results"}
 
 
 class NotSignedIn(Exception):
@@ -39,7 +43,7 @@ def money(value) -> str:
     return f"{float(value):,.0f}"
 
 
-def create_app(config: settings.Settings | None = None, desk: Desk | None = None) -> FastAPI:
+def create_app(config: settings.Settings | None = None, desk: Desk | None = None, model: Model | None = None) -> FastAPI:
     config = config or settings.load()
     desk = desk or Desk(config)
     pool = ConnectionPool(
@@ -47,7 +51,7 @@ def create_app(config: settings.Settings | None = None, desk: Desk | None = None
     )
     updates = LiveUpdates(config.database_url)
     cache = SnapshotCache(pool, updates)
-    sign_in_limit, action_limit, replan_limit = RateLimit(30, 60), RateLimit(60, 60), RateLimit(6, 60)
+    sign_in_limit, action_limit, replan_limit, ask_limit = RateLimit(30, 60), RateLimit(60, 60), RateLimit(6, 60), RateLimit(5, 60)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -234,6 +238,40 @@ def create_app(config: settings.Settings | None = None, desk: Desk | None = None
         with pool.connection() as conn:
             jobs.add_replan(conn, f"asked by {user['username']}")
         return done(request, user, "The factory is being read again. If nothing is different, the plan stays the same.", "ask for a replan")
+
+    @app.get("/ask", response_class=HTMLResponse)
+    def ask_page(request: Request):
+        user = signed_in(request)
+        with pool.connection() as conn:
+            asked = conn.execute("select * from questions where staff_id = %s order by id desc limit 10", (user["id"],)).fetchall()
+        return page(request, "ask", user=user, asked=asked, model=model)
+
+    @app.post("/ask")
+    def ask(request: Request, question: str = Form(..., max_length=400), csrf: str = Form("")):
+        user = signed_in(request)
+        if csrf != user["csrf"]:
+            raise HTTPException(403, "This page was open too long. Load it again.")
+        view = cache.get().view
+        problem = ""
+        if model is None:
+            problem = "No AI model is set up, so questions cannot be answered. All the numbers are on the other pages."
+        elif not view:
+            problem = "There is no plan yet."
+        elif not ask_limit.allow(user["username"]):
+            problem = "That was five questions in a minute. Wait a moment."
+        if problem:
+            return done(request, user, problem, "question refused")
+        started = time.perf_counter()
+        try:
+            answer = assistant.ask(model, view, question.strip(), desk.what_if)
+        except (DeskError, SimulatorError) as error:
+            answer = assistant.Answer(str(error))
+        with pool.connection() as conn:
+            conn.execute(
+                "insert into questions (staff_id, day, question, answer, looked_at, checked, seconds) values (%s, %s, %s, %s, %s, %s, %s)",
+                (user["id"], view["day"], question.strip(), answer.text, Jsonb(answer.looked_at), answer.checked, time.perf_counter() - started),
+            )
+        return RedirectResponse("/ask", status_code=303)
 
     @app.get("/staff", response_class=HTMLResponse)
     def staff(request: Request):
