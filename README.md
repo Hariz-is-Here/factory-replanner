@@ -11,7 +11,7 @@ For the production planners at Kenari Electronics Sdn Bhd, a made-up electronics
 
 ## Demo video
 
-The demo video (2 minutes 46 seconds) will be embedded here.
+https://github.com/user-attachments/assets/6b24208e-f75e-4bd7-875d-c1c8e2a47b8f
 
 It's practice1 with `gpt-6-luna`, recorded on 13 December. What it shows, in order:
 
