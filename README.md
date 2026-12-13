@@ -21,6 +21,8 @@ It's practice1 with `gpt-6-luna`, recorded on 13 December. What it shows, in ord
 - A breakdown reported in Malay on WhatsApp, and What changed with the plan before and after.
 - A rush order arriving while the Today page is open. The page updates by itself.
 - A message that tries to give the AI orders. It's flagged and nothing in it is used.
+
+The demo was recorded before the final evaluation. One rule changed after it, for messages the AI flags, see [docs/evaluation.md](docs/evaluation.md).
 - Ask: "What happens if S1 stops for 2 days?" answered with the what-if tool.
 - Results, with how long each new plan took.
 
@@ -46,6 +48,15 @@ flowchart LR
 ```
 
 More in [docs/design.md](docs/design.md): the users, the flow, what is done by code, the AI and a person, and why each screen is there.
+
+## Results
+
+From the final run on 13 December. Everything, with what went wrong, is in [docs/evaluation.md](docs/evaluation.md).
+
+- Total cost against the baseline client: 52% lower on both practice scenarios and 63 to 73% lower on five new ones I hadn't played. The replanner never ran short of material, the baseline did on six of the seven.
+- 32 messages written in other words than the rules expect: 20 right with the rules alone, 28 with gpt-6-luna. None of the four hostile ones was used, after a fix the first run showed was needed.
+- All 25 explanations on practice1 by gpt-6-luna passed the check.
+- 200 planners opening pages at once: none failed, 0.8 seconds typical.
 
 ## Run it
 
@@ -118,6 +129,7 @@ With the automatic clock, `SEND_MODE=auto` sends the plan 20 seconds before the 
 - **A vague message.** "Maybe two days" is planned as two and a half. The real repair can take longer.
 - **Materials that only come from overseas.** IC-WIFI, IC-WIFI2 and DISPLAY take 14 to 15 working days. When those run out, the plan can only choose which order is late.
 - **Late penalties near the end.** The plan looks to the last day of the scenario and no further.
+- **A message that's fixed already.** The AI once read "fixed already, no action needed" as a breakdown of 0 days. It does nothing to the plan, but it shows up on Messages as used.
 - **The AI's wording.** Numbers and names are checked, the sentence around them isn't. In testing the small local model wrote "each day" about a total. The tables are the truth.
 - **The cost doesn't include what materials cost.** The simulator doesn't count the purchase price, so a dearer local supplier looks free in the score. The page shows the spend next to it.
 

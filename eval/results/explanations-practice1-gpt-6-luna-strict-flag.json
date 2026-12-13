@@ -1,0 +1,116 @@
+{
+ "scenario": "practice1",
+ "way": "planner with gpt-6-luna",
+ "cost": 33394,
+ "on_time_pct": 65.6,
+ "shortage_units": 3064,
+ "typical_seconds": 5.11,
+ "worst_seconds": 8.67,
+ "backup_plans": 4,
+ "cut_runs": 64,
+ "days": 25,
+ "explanations_rejected": 0,
+ "why_rejected": [],
+ "explanations": [
+  {
+   "day": 1,
+   "text": "Six orders are expected to be late. O0008 will be 8 days late, and O0013 and O0020 will each be 6 days late, waiting for IC-WIFI delivery on day 6 while S1 is full. Today, S1 and S2 run O0007, O0003, O0018 and O0017; S3 and S4 run O0004, O0002, O0001 and O0005; S5 runs O0004, O0007, O0003 and O0018; S6 runs O0004, O0007, O0001 and O0005. Buy 3700 CONN-B, 4200 IC-MCU1, 4700 IC-MCU2, 900 PCB-A, 1500 PCB-E and 500 PCB-F from KLTRADE by normal delivery, arriving day 4."
+  },
+  {
+   "day": 2,
+   "text": "O0021 is now 12 days late, up from 0, because it is waiting for IC-WIFI and S1 is full. O0008 will be 9 days late because it is waiting for IC-WIFI and S1 is full; O0020 will be 6 days late because it is waiting for IC-WIFI and IC-MCU2. 7 orders in total are expected to be late. Today S4 runs O0002 (PS510); S5 and S6 run O0010 (CB800), O0002 (PS510), O0009 (RC500), and O0021 (GW300). Buy 500 CAP-KIT from KLTRADE, 500 DISPLAY from PACIFIC-ASIA, 400 ENCL-S from KLTRADE, 400 IC-MCU1 from KLTRADE, 100 IC-MCU2 from KLTRADE, and 100 ENCL-M from KLTRADE, all with normal delivery."
+  },
+  {
+   "day": 3,
+   "text": "The main problem is that O0021 is now 13 days late, up from 12, while waiting for IC-WIFI (next delivery day 6) and because S1 is full. O0008 is 8 days late, down from 9, and O0020 is 6 days late; both are also waiting for IC-WIFI and S1 is full. A total of 7 orders are expected to be late. The plan buys 400 ENCL-S, 500 LABEL, 500 PCB-G, 1900 RELAY-12V, and 500 CARTON-S from KLTRADE on normal delivery, arriving day 6."
+  },
+  {
+   "day": 4,
+   "text": "Six orders are expected to be late. O0008 will be 8 days late, O0020 6 days late, and O0024 5 days late; all are waiting for IC-WIFI, due to arrive on day 6, while S1 is full. Today, S1 runs O0006, O0017, O0016, and O0018; S2 runs O0006, O0017, and O0016; S3 runs O0005, O0002, O0017, and O0016; S4 runs O0002, O0009, O0005, and O0017; S5 and S6 each run O0009, O0005, O0002, and O0017. Buy 500 IC-WIFI from PACIFIC-ASIA expedited for day 6, plus 200 CAP-KIT, 200 IC-MCU1, 200 PCB-A, and 100 RES-KIT from KLTRADE on normal delivery for day 7."
+  },
+  {
+   "day": 5,
+   "text": "Biggest change: O0021 is now 11 days late, up from 1 day; PACIFIC-ASIA deliveries due from day 6 to 10 come 3 days late. O0021 finishes day 17, 11 days late, waiting for IC-WIFI (next delivery day 9) with S1 full; O0008 finishes day 18, 8 days late, waiting for IC-WIFI with S1 full; O0012 finishes day 11, 5 days late, with S1 full and waiting for IC-WIFI. Today S1 runs O0018, O0015, O0022 and O0027; S2 runs O0016, O0022, O0027 and O0018; S3 runs O0016 and O0022; S4 runs O0016, O0022 and O0025; S5 runs O0016, O0022, O0018 and O0015 with 25 minutes of overtime; S6 runs O0016, O0022, O0010 and O0007. Buy 300 CAP-KIT, 300 IC-MCU1, 300 PCB-A and 300 RES-KIT from KLTRADE, normal delivery, arriving day 8."
+  },
+  {
+   "day": 6,
+   "text": "S2 is down with 0 of 480 minutes today and is expected back to full capacity on day 9; 7 orders are expected late. O0021 will be 12 days late, O0012 5 days late, and O0020 6 days late, all waiting for IC-WIFI (next delivery day 9) while S1 is full. Today S1 runs O0011, O0014, O0024 and O0019; S3, S4, S5 and S6 run O0062, with S4, S5 and S6 also running O0025. Buy 100 PCB-H from KLTRADE expedited for day 8, plus 500 PCB-H, 600 CABLE-A, 600 CARTON-L, 800 CONN-A and 600 ENCL-L from KLTRADE for day 9."
+  },
+  {
+   "day": 7,
+   "text": "S2 is down today and returns to full capacity on day 9; O0019 is now 6 days late, up from 3. O0021 will be 12 days late and O0012 5 days late because they are waiting for IC-WIFI and S1 is full; O0008 will be 7 days late, waiting for IC-WIFI and DISPLAY. Today S1 runs O0019, O0030, O0063 and O0015; S4 runs O0029, while S5 and S6 run O0062 and O0029. Buy the listed materials from KLTRADE on normal delivery, arriving day 10."
+  },
+  {
+   "day": 8,
+   "text": "O0021 is now 13 days late, up from 12, and 8 orders in total are expected to be late. O0021 will finish day 19, 13 days late; O0012 day 11, 5 days late; and O0020 day 17, 6 days late, all waiting for IC-WIFI (next delivery day 9) while S1 is full. S2 has 240 of 480 minutes today and is expected back to full capacity on day 9; S5 has 8% scrap for GW300 on days 8 to 10. Today S1 runs O0026; S2 runs O0011, O0015 and O0024; S3 and S4 run O0062 and O0024; S5 runs O0024, O0062, O0033 and O0011; S6 runs O0024, O0062 and O0033. Buy 500 IC-WIFI from PACIFIC-ASIA, arriving day 23, and 200 CABLE-A, 800 CAP-KIT, 600 CARTON-S, 500 CONN-A and 200 ENCL-M from KLTRADE, all arriving day 11."
+  },
+  {
+   "day": 9,
+   "text": "KLTRADE deliveries due from day 9 to 12 will arrive 2 days late, and 8 orders are expected to be late; O0020 is now 8 days late and O0021 is 14 days late. O0021 finishes day 20, 14 days late, waiting for IC-WIFI (next delivery day 16) while S1 is full; O0020 finishes day 19, 8 days late, for the same reasons. Today S1 runs O0014, O0013, O0012 and O0023; S2 runs O0014, O0013, O0012 and O0015; S3 and S4 run O0014, O0013, O0012 and O0035; S5 runs O0015, O0014, O0013 and O0035; S6 runs O0014, O0013 and O0035. The plan buys 500 IC-WIFI from PACIFIC-ASIA, arriving day 24, and 200 XFMR-L, 1100 CAP-KIT, 200 CARTON-L, 500 CARTON-S and 1100 CONN-A from KLTRADE, arriving day 12."
+  },
+  {
+   "day": 10,
+   "text": "Eight orders are expected to be late. O0021 will finish 14 days late, waiting for IC-WIFI due on day 16 while S1 is full; O0020 will finish 8 days late for the same reasons; and O0008 will finish 7 days late, waiting for IC-WIFI on day 16 and DISPLAY on day 15. Today S1 runs O0034, O0038, O0012 and O0024; S2 runs O0023, O0063 and O0034 with 30 minutes of overtime; S5 runs O0035, O0023, O0063 and O0012; and S6 runs O0023, O0063 and O0012. The plan buys 200 CARTON-L, 200 ENCL-L, 200 PCB-H, 200 XFMR-L and 200 CABLE-A from KLTRADE for normal delivery on day 13, plus 500 IC-WIFI from PACIFIC-ASIA for normal delivery on day 25."
+  },
+  {
+   "day": 11,
+   "text": "S5 has less capacity today than expected: 360 of 720 min, and 8 orders in total are expected to be late. O0021 finishes on day 21, 15 days late, waiting for IC-WIFI (next delivery day 16) while S1 is full; O0012 finishes on day 12, 6 days late, with S2 full and S5 up; O0036 finishes on day 20, 6 days late, waiting for IC-WIFI and with S1 full. Today S1 runs O0028 (GW300) and O0008 (SM900); S2 runs O0038, O0026, O0028 and O0024; S3, S4, S5 and S6 each run O0035, O0028, O0024 and O0012. Buy 500 DISPLAY from PACIFIC-ASIA for arrival day 25, plus 400 CAP-KIT, 400 CARTON-S, 500 ENCL-S, 500 IC-MCU1 and 500 LABEL from KLTRADE for arrival day 14."
+  },
+  {
+   "day": 12,
+   "text": "O0020 is now expected to finish 9 days late, up from 6, while 8 orders in total are expected to be late. O0021 will be 15 days late because it is waiting for IC-WIFI, due to arrive day 16, and S1 is full; O0020 has the same constraints and will be 9 days late. O0008 will be 7 days late, waiting for IC-WIFI on day 16 and DISPLAY on day 15. Today S1 runs O0041; S2 runs O0012, O0034, O0041 and O0008; S3 and S4 run O0012; S5 and S6 run O0037, O0012 and O0041. Buy 100 CAP-KIT, 200 CARTON-S, 200 ENCL-S, 200 IC-PWR, 200 LABEL and 400 LED-STR from KLTRADE, all with normal delivery arriving day 15."
+  },
+  {
+   "day": 13,
+   "text": "PACIFIC-ASIA deliveries due from day 14 to 20 will arrive 5 days late, and 9 orders are expected to be late. O0021 will not finish by day 25 and is 20 days late, waiting for IC-WIFI (next delivery day 21) while S1 is full; O0020 finishes day 24, 13 days late, for the same reasons. Today S1 runs O0044, O0043 and O0042; S2 runs O0019, O0044 and O0043 with 30 minutes of overtime; S3 and S4 run O0019; S5 runs O0019, O0044 and O0008; S6 runs O0019 and O0008. Buy 1300 CAP-KIT, 400 CARTON-S, 800 CONN-B, 300 ENCL-M, 800 IC-MCU1 and 200 IC-MCU2 from KLTRADE on normal delivery, arriving day 16."
+  },
+  {
+   "day": 14,
+   "text": "Eight orders are expected to be late, mainly because IC-WIFI is not due until day 21 and S1 is full. O0021 will not finish by day 25 and is 20 days late; O0020 finishes on day 25, 14 days late; O0036 will not finish by day 25, 12 days late. Today, S1 runs O0042, O0045 and O0047; S2 runs O0043, O0047, O0030 and O0045; S3 and S4 run O0030; S5 and S6 run O0030 and O0045. The plan buys DISPLAY and IC-WIFI from PACIFIC-ASIA, arriving days 28 and 29, and CAP-KIT, CARTON-S, ENCL-S and IC-MCU1 from KLTRADE, arriving day 17."
+  },
+  {
+   "day": 15,
+   "text": "S4 is running at 50% capacity today, with 240 of 480 minutes available, and is expected back to full capacity on day 19. O0021 will be 20 days late, O0020 14 days late, and O0036 12 days late because they are waiting for IC-WIFI, due next on day 21, and S1 is full. Today S2 runs O0047, O0008 and O0042; S3 and S4 run O0042 and O0049; S5 runs O0008, O0049 and O0042; and S6 runs O0049 and O0042. The plan buys 500 DISPLAY and 500 IC-WIFI from PACIFIC-ASIA, arriving days 29 and 30, respectively. It also buys 500 CAP-KIT, 300 CARTON-L, 300 CARTON-S and 200 CONN-B from KLTRADE, all arriving day 18."
+  },
+  {
+   "day": 16,
+   "text": "S4 has only 240 of 480 minutes today, and 9 orders are expected to be late. O0020 will be 15 days late and O0036 12 days late because they are waiting for IC-WIFI, due on day 21, and S1 is full; O0021 will be 18 days late for the same reasons. Today S1 and S2 run O0047 and O0050, S4 runs O0042, and S5 and S6 run O0042 and O0050. Buy 500 IC-WIFI from PACIFIC-ASIA, arriving day 31, plus 1000 CAP-KIT, 900 CARTON-S, 300 CONN-A, 400 ENCL-M and 500 ENCL-S from KLTRADE, arriving day 19."
+  },
+  {
+   "day": 17,
+   "text": "The new rush order O0064 is added, and S4 (Wave solder) has only 240 of 480 minutes today. O0021 will be 20 days late, O0020 15 days late, and O0036 12 days late because they are waiting for IC-WIFI, due next on day 21, while S1 is full. Today S1 and S2 run O0064; S3, S4, and S6 run O0053; S5 runs O0053 and O0064. The plan buys 500 IC-WIFI from PACIFIC-ASIA arriving day 32, plus PCB-F, CAP-KIT, CARTON-L, CARTON-S, and CONN-A from KLTRADE, arriving day 20."
+  },
+  {
+   "day": 18,
+   "text": "The biggest problem is that IC-WIFI is not due until day 21 and S1 is full; S4 is also running again earlier than the message said. O0021 will be 20 days late, O0020 15 days late, and O0036 12 days late because they are waiting for IC-WIFI and S1 is full. Today, S3, S4, S5, and S6 run O0053 (PM400). Buy 100 CAP-KIT, 200 CARTON-S, 200 ENCL-S, 100 IC-MCU1, 200 LABEL, and 200 PCB-J from KLTRADE; normal delivery arrives day 21."
+  },
+  {
+   "day": 19,
+   "text": "11 orders are expected to be late. O0021 will be 20 days late and O0020 15 days late because IC-WIFI arrives on day 21 and S1 is full; O0008 will be 13 days late, waiting for IC-WIFI and DISPLAY. Today S3 and S4 run O0055, while S5 and S6 run O0055 and O0056. The plan buys CABLE-A, CAP-KIT, CARTON-L, CONN-B, ENCL-L and ENCL-M from KLTRADE, arriving day 22; no overtime is listed."
+  },
+  {
+   "day": 20,
+   "text": "O0036 worsened from 10 to 12 days late, and O0032 from 8 to 9; O0021 improved from 20 to 19 days late. O0021 is 19 days late, O0036 is 12 days late, and O0032 is 9 days late; they are held up by S1 being full and waiting for IC-WIFI, due next on day 21. Today S1 and S2 run O0057, S3 and S4 run O0059, S5 runs O0059 and O0057, and S6 runs O0008 and O0059. The plan buys 300 each of CABLE-A, CARTON-L, ENCL-L and PCB-H, plus 100 each of IC-MCU2 and PCB-D from KLTRADE; all arrive day 23."
+  },
+  {
+   "day": 21,
+   "text": "10 orders are expected to be late; O0021 is now 20 days late and O0020 is 15 days late, each one day worse than in the last plan. O0021 will not finish by day 25 because S1 is full; O0020 will not finish by day 25 because S1 and S2 are full. O0036 finishes on day 23, 9 days late, because S1 and S2 are full. Today S1 runs O0008, O0040, O0048 and O0032; S2, S5 and S6 run O0008, O0040 and O0048. Buy 200 IC-SENS and 300 PCB-B from KLTRADE with normal delivery, arriving day 24."
+  },
+  {
+   "day": 22,
+   "text": "10 orders are expected to be late. O0021 finishes 16 days late because it was already past its due day; O0020 finishes 12 days late, and O0036 finishes 10 days late because S1 and S2 are full. Today, S1 through S6 run O0021 and O0020 on GW300."
+  },
+  {
+   "day": 23,
+   "text": "10 orders are expected to be late, and the delays have increased since the last plan. O0021 will finish 17 days late because it was already past its due day; O0020 will finish 13 days late and O0036 11 days late because S1 and S2 are full. Today, S1 through S6 run O0021 and O0020 (GW300)."
+  },
+  {
+   "day": 24,
+   "text": "10 orders are expected to be late; O0021 is now 18 days late, up from 17, because it was already past its due day. O0020 finishes on day 25, 14 days late, because S1 and S2 are full. O0036 will not finish by day 25 and will be 12 days late because S1 and S2 are full. Today, S1 through S6 run O0021 and O0020."
+  },
+  {
+   "day": 25,
+   "text": "O0021 is now 19 days late, up from 18, because it was already past its due day; it finishes today. O0020 is 15 days late, up from 14, because S1 and S2 are full, and O0036 is 12 days late because S1 is full. Today, S1 through S6 run O0021 and O0020, both GW300; no purchases or overtime are listed."
+  }
+ ]
+}

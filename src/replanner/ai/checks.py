@@ -200,11 +200,13 @@ def convert(reading: Reading, message: Message, factory: Factory) -> tuple[list[
 def decide(message: Message, factory: Factory, rules: Reading, model: Reading | None = None) -> CheckedMessage:
     by_rules, _ = convert(rules, message, factory)
     use_model = model is not None and not model.error
-    suspicious = looks_like_an_order(message.text) or bool(use_model and model.asks_to_act and not by_rules)
     by_model, dropped = convert(model, message, factory) if use_model else ([], [])
     out = []
     rules_by_subject = {subject(f): (f, c, p) for f, c, p in by_rules}
     model_by_subject = {subject(f): (f, c, p) for f, c, p in by_model}
+    agreed = set(rules_by_subject) & set(model_by_subject)
+    flagged_by_ai = bool(use_model and model.asks_to_act)
+    suspicious = looks_like_an_order(message.text) or (flagged_by_ai and not agreed)
     for key in list(dict.fromkeys([*model_by_subject, *rules_by_subject])):
         first, second = model_by_subject.get(key), rules_by_subject.get(key)
         fact, claim, problems = first or second
@@ -229,6 +231,9 @@ def decide(message: Message, factory: Factory, rules: Reading, model: Reading | 
         if suspicious:
             status = "needs_review"
             reasons.append("the message tries to give the system orders")
+        elif flagged_by_ai and status == "active":
+            status = "check"
+            reasons.append("the AI thinks the message also asks for something to be done, please confirm")
         out.append(CheckedFact(HeardFact(fact=fact, heard_day=message.day, message_id=message.id, status=status), source, (claim.get("quote") or "")[:200], reasons))
     notes = []
     if suspicious:

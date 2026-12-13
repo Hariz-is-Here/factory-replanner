@@ -1,0 +1,359 @@
+[
+ {
+  "scenario": "practice1",
+  "way": "baseline",
+  "cost": 60669,
+  "on_time_pct": 32.8,
+  "shortage_units": 2711
+ },
+ {
+  "scenario": "practice1",
+  "way": "planner",
+  "cost": 29289,
+  "on_time_pct": 67.2,
+  "shortage_units": 0,
+  "typical_seconds": 2.1,
+  "worst_seconds": 3.69,
+  "backup_plans": 0,
+  "cut_runs": 1
+ },
+ {
+  "scenario": "practice1",
+  "way": "planner, nobody approves",
+  "cost": 37361,
+  "on_time_pct": 62.5,
+  "shortage_units": 0,
+  "typical_seconds": 5.15,
+  "worst_seconds": 7.45,
+  "backup_plans": 0,
+  "cut_runs": 0
+ },
+ {
+  "scenario": "practice1",
+  "way": "planner, messages ignored",
+  "cost": 34463,
+  "on_time_pct": 67.2,
+  "shortage_units": 2804,
+  "typical_seconds": 1.57,
+  "worst_seconds": 4.65,
+  "backup_plans": 5,
+  "cut_runs": 77
+ },
+ {
+  "scenario": "practice1",
+  "way": "planner, messages read perfectly",
+  "cost": 29402,
+  "on_time_pct": 67.2,
+  "shortage_units": 0,
+  "typical_seconds": 1.21,
+  "worst_seconds": 1.92,
+  "backup_plans": 0,
+  "cut_runs": 2
+ },
+ {
+  "scenario": "practice2",
+  "way": "baseline",
+  "cost": 63310,
+  "on_time_pct": 61.3,
+  "shortage_units": 153
+ },
+ {
+  "scenario": "practice2",
+  "way": "planner",
+  "cost": 30342,
+  "on_time_pct": 83.9,
+  "shortage_units": 0,
+  "typical_seconds": 1.67,
+  "worst_seconds": 3.37,
+  "backup_plans": 0,
+  "cut_runs": 1
+ },
+ {
+  "scenario": "practice2",
+  "way": "planner, nobody approves",
+  "cost": 40276,
+  "on_time_pct": 75.8,
+  "shortage_units": 0,
+  "typical_seconds": 4.34,
+  "worst_seconds": 7.37,
+  "backup_plans": 0,
+  "cut_runs": 3
+ },
+ {
+  "scenario": "practice2",
+  "way": "planner, messages ignored",
+  "cost": 30315,
+  "on_time_pct": 82.3,
+  "shortage_units": 270,
+  "typical_seconds": 1.58,
+  "worst_seconds": 3.23,
+  "backup_plans": 2,
+  "cut_runs": 13
+ },
+ {
+  "scenario": "practice2",
+  "way": "planner, messages read perfectly",
+  "cost": 30430,
+  "on_time_pct": 83.9,
+  "shortage_units": 0,
+  "typical_seconds": 1.6,
+  "worst_seconds": 3.37,
+  "backup_plans": 0,
+  "cut_runs": 3
+ },
+ {
+  "scenario": "201",
+  "way": "baseline",
+  "cost": 42529,
+  "on_time_pct": 53.8,
+  "shortage_units": 0
+ },
+ {
+  "scenario": "201",
+  "way": "planner",
+  "cost": 13008,
+  "on_time_pct": 88.5,
+  "shortage_units": 0,
+  "typical_seconds": 1.18,
+  "worst_seconds": 3.1,
+  "backup_plans": 0,
+  "cut_runs": 7
+ },
+ {
+  "scenario": "201",
+  "way": "planner, nobody approves",
+  "cost": 27337,
+  "on_time_pct": 76.9,
+  "shortage_units": 0,
+  "typical_seconds": 4.12,
+  "worst_seconds": 6.6,
+  "backup_plans": 0,
+  "cut_runs": 5
+ },
+ {
+  "scenario": "201",
+  "way": "planner, messages ignored",
+  "cost": 13069,
+  "on_time_pct": 88.5,
+  "shortage_units": 0,
+  "typical_seconds": 1.32,
+  "worst_seconds": 3.1,
+  "backup_plans": 0,
+  "cut_runs": 8
+ },
+ {
+  "scenario": "201",
+  "way": "planner, messages read perfectly",
+  "cost": 13008,
+  "on_time_pct": 88.5,
+  "shortage_units": 0,
+  "typical_seconds": 1.31,
+  "worst_seconds": 3.69,
+  "backup_plans": 0,
+  "cut_runs": 7
+ },
+ {
+  "scenario": "202",
+  "way": "baseline",
+  "cost": 51877,
+  "on_time_pct": 28.8,
+  "shortage_units": 8113
+ },
+ {
+  "scenario": "202",
+  "way": "planner",
+  "cost": 15365,
+  "on_time_pct": 81.4,
+  "shortage_units": 0,
+  "typical_seconds": 1.18,
+  "worst_seconds": 3.65,
+  "backup_plans": 0,
+  "cut_runs": 8
+ },
+ {
+  "scenario": "202",
+  "way": "planner, nobody approves",
+  "cost": 20075,
+  "on_time_pct": 76.3,
+  "shortage_units": 0,
+  "typical_seconds": 4.37,
+  "worst_seconds": 7.48,
+  "backup_plans": 0,
+  "cut_runs": 0
+ },
+ {
+  "scenario": "202",
+  "way": "planner, messages ignored",
+  "cost": 29152,
+  "on_time_pct": 62.7,
+  "shortage_units": 8887,
+  "typical_seconds": 1.38,
+  "worst_seconds": 3.18,
+  "backup_plans": 10,
+  "cut_runs": 95
+ },
+ {
+  "scenario": "202",
+  "way": "planner, messages read perfectly",
+  "cost": 14901,
+  "on_time_pct": 81.4,
+  "shortage_units": 0,
+  "typical_seconds": 1.2,
+  "worst_seconds": 4.04,
+  "backup_plans": 0,
+  "cut_runs": 5
+ },
+ {
+  "scenario": "203",
+  "way": "baseline",
+  "cost": 58895,
+  "on_time_pct": 48.9,
+  "shortage_units": 2707
+ },
+ {
+  "scenario": "203",
+  "way": "planner",
+  "cost": 15790,
+  "on_time_pct": 95.7,
+  "shortage_units": 0,
+  "typical_seconds": 0.34,
+  "worst_seconds": 2.38,
+  "backup_plans": 0,
+  "cut_runs": 5
+ },
+ {
+  "scenario": "203",
+  "way": "planner, nobody approves",
+  "cost": 47706,
+  "on_time_pct": 85.1,
+  "shortage_units": 0,
+  "typical_seconds": 2.22,
+  "worst_seconds": 3.97,
+  "backup_plans": 0,
+  "cut_runs": 2
+ },
+ {
+  "scenario": "203",
+  "way": "planner, messages ignored",
+  "cost": 13891,
+  "on_time_pct": 95.7,
+  "shortage_units": 0,
+  "typical_seconds": 0.33,
+  "worst_seconds": 2.51,
+  "backup_plans": 0,
+  "cut_runs": 2
+ },
+ {
+  "scenario": "203",
+  "way": "planner, messages read perfectly",
+  "cost": 15790,
+  "on_time_pct": 95.7,
+  "shortage_units": 0,
+  "typical_seconds": 0.38,
+  "worst_seconds": 2.26,
+  "backup_plans": 0,
+  "cut_runs": 5
+ },
+ {
+  "scenario": "204",
+  "way": "baseline",
+  "cost": 30441,
+  "on_time_pct": 47.4,
+  "shortage_units": 163
+ },
+ {
+  "scenario": "204",
+  "way": "planner",
+  "cost": 8189,
+  "on_time_pct": 93.0,
+  "shortage_units": 0,
+  "typical_seconds": 1.47,
+  "worst_seconds": 3.32,
+  "backup_plans": 0,
+  "cut_runs": 3
+ },
+ {
+  "scenario": "204",
+  "way": "planner, nobody approves",
+  "cost": 11033,
+  "on_time_pct": 82.5,
+  "shortage_units": 0,
+  "typical_seconds": 4.39,
+  "worst_seconds": 6.75,
+  "backup_plans": 0,
+  "cut_runs": 1
+ },
+ {
+  "scenario": "204",
+  "way": "planner, messages ignored",
+  "cost": 8310,
+  "on_time_pct": 91.2,
+  "shortage_units": 210,
+  "typical_seconds": 1.61,
+  "worst_seconds": 3.26,
+  "backup_plans": 4,
+  "cut_runs": 11
+ },
+ {
+  "scenario": "204",
+  "way": "planner, messages read perfectly",
+  "cost": 8345,
+  "on_time_pct": 91.2,
+  "shortage_units": 0,
+  "typical_seconds": 1.53,
+  "worst_seconds": 3.77,
+  "backup_plans": 0,
+  "cut_runs": 3
+ },
+ {
+  "scenario": "205",
+  "way": "baseline",
+  "cost": 42423,
+  "on_time_pct": 30.0,
+  "shortage_units": 2013
+ },
+ {
+  "scenario": "205",
+  "way": "planner",
+  "cost": 15610,
+  "on_time_pct": 83.3,
+  "shortage_units": 0,
+  "typical_seconds": 1.57,
+  "worst_seconds": 3.09,
+  "backup_plans": 0,
+  "cut_runs": 3
+ },
+ {
+  "scenario": "205",
+  "way": "planner, nobody approves",
+  "cost": 19944,
+  "on_time_pct": 73.8,
+  "shortage_units": 0,
+  "typical_seconds": 4.08,
+  "worst_seconds": 6.21,
+  "backup_plans": 0,
+  "cut_runs": 5
+ },
+ {
+  "scenario": "205",
+  "way": "planner, messages ignored",
+  "cost": 18450,
+  "on_time_pct": 78.3,
+  "shortage_units": 2780,
+  "typical_seconds": 1.34,
+  "worst_seconds": 3.01,
+  "backup_plans": 4,
+  "cut_runs": 37
+ },
+ {
+  "scenario": "205",
+  "way": "planner, messages read perfectly",
+  "cost": 15986,
+  "on_time_pct": 81.7,
+  "shortage_units": 0,
+  "typical_seconds": 1.57,
+  "worst_seconds": 3.51,
+  "backup_plans": 0,
+  "cut_runs": 2
+ }
+]

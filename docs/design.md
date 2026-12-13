@@ -52,8 +52,8 @@ A message can only turn into one of six kinds of fact: breakdown, part list chan
 | Status | When | In the plan? |
 | --- | --- | --- |
 | Used | The rules and the AI agree | Yes |
-| Used, please confirm | Only one of them found it, or they differ on a detail | Yes, and a person is asked |
-| Not used until someone confirms | A number or name isn't in the message, the sender doesn't normally report this, or the message tries to give orders | No |
+| Used, please confirm | Only one of them found it, they differ on a detail, or both found it but the AI says the message also gives orders | Yes, and a person is asked |
+| Not used until someone confirms | A number or name isn't in the message, the sender doesn't normally report this, or the message tries to give orders (a known phrase, or the AI says so and the readers don't agree) | No |
 | Not used | A person said it's wrong | No |
 
 Vague ones get a careful guess. "About 2 days" is planned as two and a half. When the factory's own status says the station is up again, that wins over the message.

@@ -1,0 +1,8 @@
+{
+ "planners": 200,
+ "pages": 4000,
+ "failed": 0,
+ "pages_a_second": 178.5,
+ "typical_seconds": 0.802,
+ "slowest_5_percent_seconds": 1.201
+}
