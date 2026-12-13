@@ -41,6 +41,12 @@ The small local model needed 37 seconds on average to read a message and 24 to w
 
 `pytest` runs 62 tests, and all of them pass. They cover the twin against the simulator, reading in English and Malay, hostile messages, wrong plans, approvals, an AI that's down, two planners deciding the same thing, roles, locked accounts and forms from other sites.
 
+### First check with gpt-6-luna
+
+On 13 December I sent three things to `gpt-6-luna`. A made-up breakdown message was read right in 3.2 seconds. A short plan was explained in about 2 seconds, with only numbers from the plan. The assistant's first question failed, because this model doesn't take tools together with a thinking setting. It now sends tool calls with thinking switched off, and the question was answered with the right tool in 1 second.
+
+Three calls aren't an evaluation, but it does look like the 30 second target for the AI is easy with this model.
+
 ### Docker
 
 The image builds (458 MB) and the app loads inside it. I haven't run a full day with the app in Docker, only with `replan start`.

@@ -141,8 +141,13 @@ class Model:
             }
         log_run(entry)
 
+    def _options(self, with_tools: bool) -> dict:
+        if self.name.startswith(("gpt-4", "llama")):
+            return {}
+        return {"reasoning_effort": "none" if self.local or with_tools else "low"}
+
     def _create(self, messages: list[dict], **extra) -> tuple[object | None, Reply]:
-        options = {"reasoning_effort": "none" if self.local else "low"} if not self.name.startswith(("gpt-4", "llama")) else {}
+        options = self._options(with_tools="tools" in extra)
         started = time.perf_counter()
         try:
             with _slots:

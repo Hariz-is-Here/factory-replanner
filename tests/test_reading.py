@@ -87,3 +87,11 @@ def test_an_ai_that_fails_leaves_the_rule_reading(factory, say):
     checked = read(message, factory, reading)
     assert checked.model_error == "no answer in time"
     assert [f.heard.status for f in checked.facts] == ["check"]
+
+
+def test_tool_calls_go_without_thinking():
+    from replanner.ai.model import Model
+
+    cloud, local = Model("http://127.0.0.1:9", "", "gpt-6-luna", log=False), Model("http://127.0.0.1:9", "", "qwen3.5:4b", log=False)
+    assert cloud._options(with_tools=False) == {"reasoning_effort": "low"}
+    assert cloud._options(with_tools=True) == local._options(with_tools=False) == {"reasoning_effort": "none"}
