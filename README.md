@@ -79,12 +79,15 @@ You need Docker Desktop, Python 3.12 or newer, and [Ollama](https://ollama.com) 
    .venv\Scripts\replan db-upgrade
    ```
 
-3. Make the accounts. It asks for each password (12 characters or more). There are no default accounts.
+3. Make the accounts. It asks for each password twice (12 characters or more). There are no default accounts. For testing I use these three, all with the password `hariz123456789`:
 
    ```powershell
-   .venv\Scripts\replan add-staff planner1 --role planner --name "Planner"
-   .venv\Scripts\replan add-staff admin1 --role admin --name "Admin"
+   .venv\Scripts\replan add-staff hariz.planner --role planner --name "Hariz Planner"
+   .venv\Scripts\replan add-staff hariz.admin --role admin --name "Hariz Admin"
+   .venv\Scripts\replan add-staff hariz.viewer --role viewer --name "Hariz Viewer"
    ```
+
+   That password is only for trying it out on your own machine. Use your own for anything real.
 
 4. Start the simulator from its own folder. It uses port 8090. My Capstone 2 app uses the same port, so stop that one first.
 
@@ -107,7 +110,7 @@ If port 8090 is taken, run the simulator on another port and put that address in
 | `replan evaluate reading` | How well the messages in `eval/messages` are understood, with and without the AI |
 | `replan evaluate costs` | Total cost against the baseline client on the practice and made-up scenarios |
 | `replan evaluate explanations` | Plays a scenario with the AI and counts the explanations that were rejected |
-| `replan load-test planner1` | Opens the pages as 50 planners at once. The app has to be running |
+| `replan load-test hariz.planner` | Opens the pages as 50 planners at once. The app has to be running |
 | `pytest` | Tests. They use their own database, so your data is safe |
 
 ## Using it
