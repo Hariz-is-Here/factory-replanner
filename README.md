@@ -9,6 +9,21 @@ For the production planners at Kenari Electronics Sdn Bhd, a made-up electronics
 - **It explains itself.** Which orders will be late, why, and what changed since the last plan. Every number in the AI's text is checked against the plan before anyone sees it.
 - **A person decides the expensive things.** Big purchases, fast deliveries and overtime wait for a planner's yes or no.
 
+## Demo video
+
+The demo video (2 minutes 46 seconds) will be embedded here.
+
+It's practice1 with `gpt-6-luna`, recorded on 13 December. What it shows, in order:
+
+- Today, Orders, Materials and Stations on day 1.
+- A big purchase that needs a planner's yes, then sending the plan.
+- Day 5: Pacific Asia's port delay is read from purchasing's email, and the deliveries move.
+- A breakdown reported in Malay on WhatsApp, and What changed with the plan before and after.
+- A rush order arriving while the Today page is open. The page updates by itself.
+- A message that tries to give the AI orders. It's flagged and nothing in it is used.
+- Ask: "What happens if S1 stops for 2 days?" answered with the what-if tool.
+- Results, with how long each new plan took.
+
 ## How it fits together
 
 ```mermaid
@@ -92,7 +107,7 @@ If port 8090 is taken, run the simulator on another port and put that address in
 
 **What changed** puts any two plans side by side: the reason for the new plan, the orders that moved, the purchases and the order of work.
 
-**Orders, Materials, Stations** and **Results** are the detail behind the plan. **Ask** answers questions such as "what if S2 stops for 2 days". It only reads and can't send or approve anything.
+**Orders, Materials, Stations** and **Results** are the detail behind the plan. **Ask** answers questions such as "what if S2 stops for 2 days". A stop is tried from tomorrow, because the factory itself tells us today's capacity. It only reads and can't send or approve anything.
 
 The pages update by themselves when a new plan is ready.
 

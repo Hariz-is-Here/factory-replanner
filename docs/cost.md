@@ -12,6 +12,16 @@ Measured on `qwen3.5:4b` while I was testing. A cloud model counts a little diff
 | Explain one plan | 938 | 168 | 600 |
 | Answer a question (one step, usually two) | 812 | 36 | 200 |
 
+Measured with `gpt-6-luna` while recording the demo, 24 calls:
+
+| Call | Input | Output | Seconds |
+| --- | --- | --- | --- |
+| Read one message | 1,741 | 158 | 2 |
+| Explain one plan | 795 | 383 | 3 |
+| One step of a question | 600 | 50 | 1 |
+
+That's below what I plan with. The 24 calls cost USD 0.0049 together.
+
 ## Price
 
 USD per million tokens, checked on 7 December 2026 for Capstone 2.
@@ -45,4 +55,4 @@ Ten times as many messages would still be a few US dollars a month. The AI isn't
 
 Every call is written to `logs/runs.jsonl` with its tokens, seconds and cost, and to Langfuse if it's set up. So the real figure can be read from there after a live run.
 
-**Not checked yet:** a real bill. I haven't run this with an OpenAI key.
+**Not checked yet:** a real bill for a whole scenario. So far there's only the demo run above.

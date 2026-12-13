@@ -47,6 +47,13 @@ On 13 December I sent three things to `gpt-6-luna`. A made-up breakdown message 
 
 Three calls aren't an evaluation, but it does look like the 30 second target for the AI is easy with this model.
 
+Then I recorded the demo on practice1, days 1 to 5, with three messages of my own sent in on day 5. Over 24 calls `gpt-6-luna` took 2 seconds on average to read a message (3 at most), 3 to explain a plan (5 at most) and 1 for a step of a question. New plans were ready 1.4 to 2.0 seconds after a change was noticed. Every explanation passed the checks.
+
+Two bugs showed up while recording, and both are fixed with a test:
+
+- A what-if for a station did nothing. The rule "the factory's own status wins over a message" also cancelled the imagined stop, because the station was really up. A what-if stop now starts tomorrow.
+- A correct answer was hidden because the model wrote "RM7,850" without a space. The check read "RM7" as a name, like S1. Money is now read as money.
+
 ### Docker
 
 The image builds (458 MB) and the app loads inside it. I haven't run a full day with the app in Docker, only with `replan start`.

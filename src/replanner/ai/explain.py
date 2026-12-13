@@ -10,6 +10,7 @@ SCHEMA = {
     "properties": {"explanation": {"type": "string"}},
 }
 NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+MONEY = re.compile(r"\bRM(?=\d)")
 WORDS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
 OUTSIDE_THE_PLAN = {
     "shift", "shifts", "worker", "workers", "operator", "operators", "technician", "technicians", "crew", "staff",
@@ -68,7 +69,7 @@ def template_text(view: dict) -> str:
 
 
 def unsupported(text: str, facts: list[str]) -> list[str]:
-    source = " ".join(facts)
+    text, source = MONEY.sub("RM ", text), MONEY.sub("RM ", " ".join(facts))
     numbers = {float(n.replace(",", "")) for n in NUMBER.findall(IDS.sub(" ", source))}
     ids = {m.upper() for m in IDS.findall(source)}
     wrong = [n for n in NUMBER.findall(IDS.sub(" ", text)) if float(n.replace(",", "")) not in numbers]

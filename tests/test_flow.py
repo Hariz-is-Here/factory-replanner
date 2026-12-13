@@ -73,6 +73,12 @@ def test_the_explanation_check_knows_what_is_not_in_the_plan():
     assert wrong_lateness("O0012 is 6 days late.", view) == ["O0012 6 days late"]
 
 
+def test_money_written_without_a_space_is_still_checked():
+    facts = ["Late penalties: 7,000 in the plan now, 7,850 with this trouble. Overtime 294."]
+    assert unsupported("Penalties go from RM7,000 to RM7,850 and overtime from RM294 to RM 0.", facts) == ["0"]
+    assert unsupported("Penalties go up to RM9,999.", facts) == ["9,999"]
+
+
 def test_comparing_two_plans_names_what_moved(run):
     view = run()["view"]
     assert compare(view, view)["orders"] == [] and compare(view, view)["buys"] == []
@@ -105,7 +111,7 @@ def test_what_if_turns_into_a_fact_and_changes_nothing(run):
     view = run()["view"]
     model = FakeModel(steps=[call("what_if", '{"trouble": "station_stops", "name": "s2", "days": 2}'), {"content": "Nothing moves.", "tool_calls": []}])
     ask(model, view, "What if S2 stops?", what_if=lambda fact: asked.append(fact) or compare(view, view))
-    assert (asked[0].kind, asked[0].station, asked[0].days) == ("breakdown", "S2", 2)
+    assert (asked[0].kind, asked[0].station, asked[0].days, asked[0].from_day) == ("breakdown", "S2", 2, view["day"] + 1)
 
 
 def test_the_text_without_ai_has_one_point_per_line(run):

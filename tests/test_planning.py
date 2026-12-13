@@ -57,6 +57,11 @@ def test_a_station_the_factory_says_is_up_is_believed_over_the_message(factory, 
     assert any("earlier than the message said" in s for s in outlook.surprises)
 
 
+def test_a_stop_from_tomorrow_is_kept_while_the_station_is_up_today(factory, simulator):
+    outlook = build(factory, simulator.briefing(), [heard(Breakdown(station="S2", from_day=2, days=2, loss_share=1))])
+    assert [outlook.capacity["S2", d] for d in (1, 2, 3, 4)] == [480, 0, 0, 480]
+
+
 def test_a_fact_nobody_confirmed_changes_nothing(factory, simulator):
     fact = Breakdown(station="S2", from_day=1, days=2, loss_share=1)
     outlook = build(factory, simulator.briefing(), [heard(fact, status="needs_review"), heard(fact, status="rejected")])

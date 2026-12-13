@@ -22,7 +22,7 @@ TOOLS = [
     tool("list_orders", "A list of open orders.", {"which": {"type": "string", "enum": ["late", "tight", "rush", "all"]}}, ["which"]),
     tool(
         "what_if",
-        "Works out what happens if a station stops or a supplier is late, starting today.",
+        "Works out what happens if a station stops from tomorrow, or a supplier's deliveries from today come late.",
         {
             "trouble": {"type": "string", "enum": ["station_stops", "supplier_late"]},
             "name": {"type": "string", "description": "the station id or the supplier name"},
@@ -76,7 +76,7 @@ def list_orders(view: dict, which: str) -> str:
 def trouble_fact(view: dict, trouble: str, name: str, days: int) -> Fact | None:
     name = name.strip().upper()
     if trouble == "station_stops" and name in {s["id"] for s in view["stations"]}:
-        return Breakdown(station=name, from_day=view["day"], days=days, loss_share=1)
+        return Breakdown(station=name, from_day=view["day"] + 1, days=days, loss_share=1)
     suppliers = {"PACIFIC-ASIA", "KLTRADE"}
     if trouble == "supplier_late" and name.replace(" ", "-") in suppliers:
         return SupplierDelay(supplier=name.replace(" ", "-"), arrival_from=view["day"], delay_days=days)
@@ -104,7 +104,11 @@ def use_tool(view: dict, name: str, arguments: dict, what_if: Callable[[Fact], d
             fact = None
         if fact is None:
             return "That station or supplier is not known, or the number of days does not make sense."
-        return difference_text(what_if(fact))
+        if fact.kind == "breakdown":
+            start = f"Tried out: {fact.station} stops from day {fact.from_day} for {fact.days:g} days. "
+        else:
+            start = f"Tried out: {fact.supplier} deliveries from day {fact.arrival_from} come {fact.delay_days:g} days late. "
+        return start + difference_text(what_if(fact))
     return "There is no such tool."
 
 
